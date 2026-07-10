@@ -2,6 +2,9 @@
 
 > **Topic 6** · ~55 min · Builds on Lab 6.2
 
+### 📖 The build so far
+By the end of the last lab, all of SkillForge's routes were public. **In this lab you add:** a route guard — a private `/dashboard` that redirects signed-out visitors to the login page and returns them after they authenticate. By the end you'll have SkillForge protecting pages behind auth.
+
 ## What you will build
 
 An **auth-gated dashboard**. Signed-out visitors who try to reach `/dashboard`
@@ -216,3 +219,7 @@ mistake the first for the second.
 | Login always lands on `/dashboard`, ignoring the deep link | `from` not captured or not used. | Pass `state={{ from: location }}`, read `location.state.from` on login. |
 | Dashboard tab link jumps to a 404 | Used an absolute `to="/profile"`. | Use relative `to="profile"` under the dashboard route. |
 | Blank dashboard body | `DashboardPage` missing its own `<Outlet/>`. | Render `<Outlet/>` inside `DashboardPage`. |
+
+---
+### ✅ SkillForge after this lab
+A `/dashboard` route is gated behind auth — signed-out visitors are redirected to log in.

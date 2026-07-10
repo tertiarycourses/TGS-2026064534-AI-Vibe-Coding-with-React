@@ -2,6 +2,9 @@
 
 > **Topic 4** · ~40 min · Builds on Lab 4.2 (persistent cart + countdown)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge had a persistent cart and a countdown. **In this lab you add:** direct DOM access with `useRef` — the search box focuses on mount, a keyboard shortcut jumps to it, and an Enroll click scrolls the catalogue into view. By the end you'll have SkillForge responding with focus and scroll like a polished app.
+
 ## What you will build
 
 You will add the small touches that make an app feel finished, all powered by one
@@ -261,3 +264,7 @@ code against the current version of the framework rather than accepting it blind
 | Search box does not update as you type | You stored the query in a ref instead of state. | The query is displayed, so it must be `useState`; keep refs for the DOM node. |
 | `forwardRef is not defined` | Half-migrated code mixes the old wrapper with a `ref` prop. | Delete `forwardRef`; take `ref` as a normal prop (React 19). |
 | A timer can't be stopped / `clearInterval` does nothing | The interval id was kept in a plain variable, reset to `null` on every render. | Store the id in a `useRef` so it survives re-renders; clear `timerRef.current`. |
+
+---
+### ✅ SkillForge after this lab
+`useRef` gives SkillForge focus-on-mount search, a keyboard shortcut and scroll-to-grid behaviour.

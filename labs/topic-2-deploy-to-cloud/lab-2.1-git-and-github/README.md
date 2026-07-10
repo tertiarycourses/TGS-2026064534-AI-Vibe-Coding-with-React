@@ -2,6 +2,9 @@
 
 > **Topic 2** · ~35 min · Builds on Lab 1.x (your finished SkillForge landing page)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge was a complete landing page living only on your laptop. **In this lab you add:** version control — you initialise Git, make your first commits and push the project to a GitHub repository. By the end you'll have SkillForge safely versioned and hosted on GitHub.
+
 ## What you will build
 
 You will put your SkillForge project under version control with Git, write a
@@ -282,3 +285,7 @@ the single most important habit in this course.
 | `remote origin already exists` | You ran `git remote add origin …` twice. | `git remote set-url origin <url>` to update it instead. |
 | `Updates were rejected … fetch first` | You ticked "Add a README" when creating the GitHub repo, so the remote has a commit yours does not. | `git pull --rebase origin main`, resolve if needed, then `git push`. Next time, create the repo empty. |
 | `Authentication failed` on push (HTTPS) | GitHub no longer accepts account passwords over HTTPS. | Use `gh auth login`, or create a Personal Access Token and use it as the password. |
+
+---
+### ✅ SkillForge after this lab
+SkillForge is tracked in Git and pushed to a GitHub repository with a clean commit history.

@@ -2,6 +2,9 @@
 
 > **Topic 4** · ~50 min · Builds on Lab 4.1 (the in-memory enrollment cart)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge's cart lived only in memory and vanished on refresh. **In this lab you add:** side effects with `useEffect` — the cart persists to `localStorage`, the document title reflects the cart count, and an enrollment countdown ticks down. By the end you'll have a SkillForge cart that survives a page reload.
+
 ## What you will build
 
 You will make the cart *persist* and give SkillForge two live, self-updating
@@ -21,11 +24,6 @@ single most misused hook in React and learn when *not* to reach for it.
 | Cleanup function | The function you `return` from an effect; React runs it before the next effect and on unmount. |
 | StrictMode double-invoke | In dev, React mounts→unmounts→remounts each component to surface missing cleanup. |
 | Derived-state anti-pattern | Using `useEffect` to compute a value you could compute during render — avoid it. |
-
-> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) persists its notes to
-> `localStorage` using the exact lazy-init-plus-write-effect pair from this lab — no timers, no API,
-> nothing else in the way. Delete its write effect, add a note, refresh the page, and watch the note
-> vanish; put the effect back and it survives. `cd projects/notes-app && npm install && npm run dev`
 
 ## Before you start
 
@@ -243,3 +241,7 @@ into other data for the screen, that is a render-time calculation, not an effect
 | Tab title never changes | Empty `[]` dependency array on the title effect. | Use `[cart]` so it re-runs when the cart changes. |
 | Total is one click behind | You synced it into state with an effect. | Delete the state + effect; derive the total during render. |
 | "Maximum update depth exceeded" | An effect calls `setState` with a dependency that the `setState` itself changes. | Remove the derived-state effect; compute during render instead. |
+
+---
+### ✅ SkillForge after this lab
+The cart persists across reloads via `localStorage`, and the tab title and a countdown stay in sync with state.

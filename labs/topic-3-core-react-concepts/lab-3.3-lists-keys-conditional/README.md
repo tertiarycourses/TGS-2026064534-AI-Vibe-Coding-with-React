@@ -2,6 +2,9 @@
 
 > **Topic 3** · ~50 min · Builds on Lab 3.2
 
+### 📖 The build so far
+By the end of the last lab, SkillForge rendered six hand-written `CourseCard` elements. **In this lab you add:** data-driven rendering — you replace them with `courses.map(course => <CourseCard key={course.id} course={course} />)` and add conditional badges (`Almost full`, `Free`, `Sold out`) plus an empty state. By the end you'll have a catalogue that grows and shrinks with its data.
+
 ## What you will build
 
 You will delete the six hand-written `<CourseCard>` elements and render the catalogue
@@ -22,14 +25,6 @@ are no courses. Along the way you will meet the single most-misunderstood prop i
 | Ternary in JSX | `cond ? <A /> : <B />` picks one of two things to render |
 | Early return | `if (empty) return <Empty />` before the main JSX |
 | The `0 &&` footgun | `count && <X />` renders a literal `0` when `count` is `0` |
-
-> **🔬 See it isolated —** two standalone apps strip these ideas out of SkillForge so you can break
-> them safely. [TaskFlow](../../../projects/kanban-gantt/) ships a live **"Use index as key
-> (broken)"** toggle: type into a card, flip the switch, drag the card to reorder the column, and
-> watch your typed text stay behind on the wrong card — the index-key bug from this lab, on demand.
-> [QuickNotes](../../../projects/notes-app/) renders its note list with `key={note.id}` and an
-> empty-state message, the clean version of the same pattern. Run one, break it, come back:
-> `cd projects/kanban-gantt && npm install && npm run dev`
 
 ## Before you start
 
@@ -207,6 +202,48 @@ Keep the distinction clear: conditional *rendering* (`{cond && <X/>}`) decides w
 exists at all, while a conditional `className` or `style` keeps the element and changes how it looks.
 You will use both constantly, sometimes on the very same element.
 
+## 🔬 See the bug live
+
+Reading about the index-key bug is one thing; watching your own typing jump to the wrong
+row is another. This lab's snapshot ships a self-contained component,
+`src/components/KeyBugDemo.jsx`, that lets you trigger the bug on demand and toggle the fix.
+
+**Drop it into `App` temporarily.** At the top of `src/App.jsx`:
+
+```jsx
+import KeyBugDemo from './components/KeyBugDemo'
+```
+
+and render it once, above your grid:
+
+```jsx
+<KeyBugDemo />
+```
+
+**Now reproduce the bug:**
+
+1. The demo shows three rows, each with a plain text box (an **uncontrolled** input — the
+   DOM node owns the text, not React). Type a different note into each row, e.g. `first`,
+   `second`, `third`.
+2. Leave the toggle on **`key={index}` — broken** and press **Move first to last**. The
+   row *labels* rotate, but your notes **stay put** — `first` is now sitting next to the
+   wrong course.
+3. Press the toggle to switch to **`key={item.id}` — correct**, retype your notes, and
+   reorder again. This time the notes **travel with their row**.
+
+**Why you see exactly that.** This is the reconciliation story from *Why it works* made
+visible. The typed text lives on a real DOM `<input>` node, and `key` is the only thing
+that tells React which node belongs to which item across a render. With `key={index}`,
+React matches by *position*: after the rotation, position 0 is still key `0`, so React
+**reuses** the same DOM node — including the text you typed — and just swaps the label
+text beside it. The note is stranded because the node never moved, only the data around it
+did. With `key={item.id}`, React sees that the item with id `a` moved from position 0 to
+position 2, so it **moves that node** (input and all) to follow it. Same list, same reorder
+— the single line `key={useIndexKey ? index : item.id}` is the whole difference.
+
+When you're done exploring, delete the `import` and the `<KeyBugDemo />` line — it is a
+teaching aid, not part of SkillForge.
+
 ## ✅ Check your work
 
 - [ ] `CourseGrid` renders via `.map()` with `key={course.id}` — no hardcoded cards remain.
@@ -241,3 +278,7 @@ You will use both constantly, sometimes on the very same element.
 | Every card is identical | Mapped but forgot to pass `course` (passed only `key`) | Pass both: `<CourseCard key={course.id} course={course} />` |
 | `courses.map is not a function` | `courses` prop was undefined or not an array | Ensure `App` passes `courses={courses}` and the import path is `./data/courses` |
 | A class won't apply conditionally | Tried to put an `if` inside `className={}` | Use a ternary in a template literal: `` className={`badge ${on ? 'badge-warn' : ''}`} `` |
+
+---
+### ✅ SkillForge after this lab
+The catalogue renders from a `courses` array with stable keys and conditional badges instead of hardcoded cards.

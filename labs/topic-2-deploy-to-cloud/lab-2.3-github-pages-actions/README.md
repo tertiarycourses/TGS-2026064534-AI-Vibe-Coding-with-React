@@ -2,6 +2,9 @@
 
 > **Topic 2** · ~40 min · Builds on Lab 2.2 (you understand the build and `dist/`)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge was live on Vercel. **In this lab you add:** a second, do-it-yourself deployment path — a GitHub Actions workflow that builds the app and publishes `dist/` to GitHub Pages. By the end you'll have SkillForge deploying through your own CI/CD pipeline as well as Vercel.
+
 ## What you will build
 
 You will deploy the same SkillForge app a second time, to **GitHub Pages**, using
@@ -332,3 +335,7 @@ local dev, `/skillforge/` → correct for Pages.
 | `npm ci` fails: "lock file and package.json are out of sync" | `package-lock.json` is stale or was not committed. | Run `npm install` locally to refresh the lock file, commit it, push. |
 | A stale action version warning or failure | AI or an old tutorial emitted e.g. `deploy-pages@v2`. | Bump to the current majors in **Verify** (`@v4`/`@v5`). |
 | Refresh on a sub-route 404s (after Topic 6) | Pages has no rewrite; deep links map to missing files. | Use the `404.html` copy trick or `HashRouter` (Step 5). |
+
+---
+### ✅ SkillForge after this lab
+A GitHub Actions workflow builds SkillForge and publishes it to GitHub Pages on every push.

@@ -2,6 +2,9 @@
 
 > **Topic 3** · ~55 min · Builds on Lab 3.3
 
+### 📖 The build so far
+By the end of the last lab, SkillForge rendered its catalogue from data. **In this lab you add:** interactivity — a controlled search box and a category filter that narrow the grid as the user types and clicks. By the end you'll have a SkillForge catalogue you can search and filter live.
+
 ## What you will build
 
 You will make the catalogue interactive: a search box that filters courses as you type,
@@ -21,12 +24,6 @@ computed during render, and must **not** be stored in its own state.
 | Controlled input | `value` + `onChange` make React the source of truth for an input |
 | `useState` | The hook that gives a component a piece of remembered state |
 | Derived state | Data you can compute from existing state — so you must NOT store it |
-
-> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) is nothing but a controlled
-> form and a list — the events-and-forms idea with the rest of SkillForge cleared away. It builds a
-> whole note out of one state object and a single `handleChange`, exactly the one-object-form pattern
-> in "Why it works" below. Read its form, then break it: type in a field after deleting the
-> `...prev` spread and watch the other fields wipe. `cd projects/notes-app && npm install && npm run dev`
 
 ## Before you start
 
@@ -262,3 +259,7 @@ up — the exact one-way-data-flow shape from Lab 3.2, now with interactivity ad
 | Category buttons warn about missing `key` | `.map()` without a key | Add `key={category}` to each button |
 | Typing in one field of an object-form clears the others | Set state without spreading the previous object | `setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))` |
 | Every input writes to the same field | Used a fixed key (`{ name: e.target.value }`) instead of a computed one | Use square brackets: `{ [e.target.name]: e.target.value }` |
+
+---
+### ✅ SkillForge after this lab
+Users can narrow the catalogue with a live search box and category filter.

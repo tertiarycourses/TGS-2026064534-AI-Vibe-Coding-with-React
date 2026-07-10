@@ -2,6 +2,9 @@
 
 > **Topic 4** · ~55 min · Builds on Lab 4.3 (refs, focus, scroll)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge managed cart state by passing props down through `App`. **In this lab you add:** global state — a dark-mode `ThemeContext` and a `CartContext` whose cart is driven by a `useReducer`, removing the prop-drilling. By the end you'll have SkillForge sharing theme and cart from Context anywhere in the tree.
+
 ## What you will build
 
 You will lift the two pieces of truly *global* state — the theme and the cart — out
@@ -21,14 +24,6 @@ into the cart by themselves and `App` stops passing cart props around entirely.
 | `useReducer` | State via a pure `(state, action) => newState` function you `dispatch` actions to. |
 | Reducer purity | A reducer must not mutate or cause side effects — same inputs, same new state. |
 | `useMemo` on provider value | Memoise the value object so consumers don't re-render needlessly. |
-
-> **🔬 See it isolated —** two apps show the two halves of this lab on their own.
-> [ShopKart](../../../projects/shopping-cart/) is built to make **prop drilling** visible first —
-> follow `addToCart` down through `ProductList` → `ProductCard` → `AddToCartButton`, where two of the
-> three components only pass it along — then watch `useCart()` delete the whole chain.
-> [TaskFlow](../../../projects/kanban-gantt/) drives its board through a single **`useReducer`** with
-> named actions, the pattern from Step 2. Run either and trace one value end to end:
-> `cd projects/shopping-cart && npm install && npm run dev`
 
 ## Before you start
 
@@ -264,3 +259,7 @@ your state transitions become predictable, replayable, and trivial to reason abo
 | The cart "resets" unexpectedly | The reducer mutated state (`state.push`) instead of returning new state. | Return a new array from every case; never mutate. |
 | Theme toggles but the page doesn't change | The effect didn't set `document.documentElement.dataset.theme`, or the CSS var block is missing. | Set the attribute in the effect; confirm `:root[data-theme='dark']` in `index.css`. |
 | "Unknown cart action" thrown | A typo'd `action.type`, or a component dispatches a string, not `{ type }`. | Dispatch `{ type: 'ADD', id }`; match the case strings exactly. |
+
+---
+### ✅ SkillForge after this lab
+Theme and cart live in Context — dark mode works everywhere and the cart runs through a reducer instead of prop-drilling.

@@ -34,7 +34,7 @@ Node 20+ required (22 recommended).
 
 ---
 
-## The six topics, 24 labs
+## The six topics, 25 labs
 
 | Topic | Labs | What you learn |
 |---|---|---|
@@ -43,7 +43,7 @@ Node 20+ required (22 recommended).
 | **3 — Improving Your App by Learning Core React Concepts** | 3.1 – 3.4 | Virtual DOM, composition, `children`, lists & keys, events, controlled forms |
 | **4 — React Hooks (The Vibe Way)** | 4.1 – 4.5 | `useState`, `useEffect` + cleanup, `useRef`, `useContext`, `useReducer`, custom hooks |
 | **5 — Integrating APIs and Data into Your React App** | 5.1 – 5.4 | `fetch`, loading/error states, Neon Data API CRUD, Neon Auth, GRANTs and RLS |
-| **6 — React Router for Real App Navigation** | 6.1 – 6.5 | Routes, layouts, dynamic params, protected routes, capstone, deploy to Vercel + Neon |
+| **6 — React Router for Real App Navigation** | 6.1 – 6.6 | Routes, layouts, dynamic params, protected routes, capstone, deploy — and a solo mini-capstone (add course reviews) |
 
 Each lab is progressive: it builds on the app you had at the end of the last one.
 
@@ -78,8 +78,8 @@ Before either will load data:
 2. Add `http://localhost:5173` to Neon's **allowed origins** (Neon Auth enforces
    CORS — skip this and the app looks permanently signed out).
 3. Paste [`neon/schema.sql`](neon/schema.sql) into the Neon **SQL Editor** and run
-   it once. It creates the `courses` and `enrollments` tables, the `GRANT`s, the
-   Row Level Security policies, and the seed data.
+   it once. It creates the `courses`, `enrollments` and `reviews` tables, the
+   `GRANT`s, the Row Level Security policies, and the seed data.
 
 > Without `.env.local` the app deliberately fails fast with a clear message rather
 > than rendering a mysterious blank page.
@@ -98,44 +98,43 @@ never appear in client code or in any `VITE_`-prefixed variable.
 ```
 ├── LEARNER_GUIDE.md      # the full course: concepts, walkthroughs, appendices
 ├── skillforge/           # the finished reference implementation
-├── neon/schema.sql       # tables, GRANTs, RLS policies, seed data
-├── projects/             # 4 standalone illustration apps (no backend needed)
-│   ├── notes-app/        # QuickNotes — forms, keys, effects, custom hooks
-│   ├── kanban-gantt/     # TaskFlow — useReducer, the key={index} bug, useRef
-│   ├── crypto-dash/      # Crypto Dash — loading/error/empty, AbortController
-│   └── shopping-cart/    # ShopKart — prop drilling → Context + useReducer
+├── neon/schema.sql       # courses + enrollments + reviews, GRANTs, RLS, seed data
 ├── courseware/           # WSQ deliverables (PPT / LP / LG) + their build pipeline
-│   ├── Full Stack React with Vibe Coding-v2.0.pptx
+│   ├── Full Stack React with Vibe Coding-v3.0.pptx
 │   ├── LP-Full Stack React with Vibe Coding.docx
 │   ├── LG-Full Stack React with Vibe Coding.docx
 │   └── build/            # course_data.py + data_domainN.py drive all three artifacts
-└── labs/                 # 24 lab folders — a README, and a src/ snapshot where code changes
+└── labs/                 # 25 lab folders — a README, and a src/ snapshot where code changes
     ├── topic-1-vibe-coding/
     ├── topic-2-deploy-to-cloud/
     ├── topic-3-core-react-concepts/
     ├── topic-4-react-hooks/
     ├── topic-5-apis-and-data/
-    └── topic-6-react-router/
+    └── topic-6-react-router/     # …6.4 capstone · 6.5 deploy · 6.6 mini-capstone
 ```
 
-### Illustration projects
+### One project, built from scratch
 
-SkillForge shows how the pieces fit together — which makes it a poor place to meet any one piece
-for the first time. Four small standalone apps in [`projects/`](projects/) each isolate one concept
-cluster. No database, no API key, no account: `npm install && npm run dev`.
+The whole course builds **one app** — SkillForge Academy — from an empty folder to a deployed
+full-stack product, in six phases. Every lab adds a feature to the *same* project; nothing is a
+throwaway demo. The course ends with a **mini-capstone** (Lab 6.6): you add a course-reviews &
+ratings feature — a new Neon table with its own RLS, a controlled form, a derived average rating —
+mostly on your own by vibe-prompting, then `git push` and watch Vercel redeploy it live.
 
-| Project | Illustrates | Maps to |
+| Phase | You make the app… | Concepts |
 |---|---|---|
-| [QuickNotes](projects/notes-app/) | Controlled inputs, one-object forms, lists & keys, effects, custom hooks | Topic 3, Topic 4 |
-| [TaskFlow](projects/kanban-gantt/) | `useReducer`, immutable updates, a **live `key={index}` bug toggle**, `useRef` | Topic 4 |
-| [Crypto Dash](projects/crypto-dash/) | Loading / error / empty / success, `response.ok`, `AbortController` | Topic 5 |
-| [ShopKart](projects/shopping-cart/) | Prop drilling → Context, `useReducer`, `useMemo` on the provider value | Topic 4 |
+| 1 | show its first screen | components, JSX, props |
+| 2 | live on the internet | Git, production build, Vercel |
+| 3 | real, not hardcoded | Virtual DOM, lists & keys, events |
+| 4 | remember and react | useState, useEffect, useRef, useContext, useReducer |
+| 5 | talk to a real backend | fetch, Neon Data API, auth, RLS |
+| 6 | a shippable product | routing, protected routes, deploy — then the mini-capstone |
 
 ### Courseware (trainer deliverables)
 
 | Artifact | File |
 |---|---|
-| Slide deck (346 slides) | `courseware/Full Stack React with Vibe Coding-v2.0.pptx` |
+| Slide deck (214 slides) | `courseware/Full Stack React with Vibe Coding-v3.0.pptx` |
 | Lesson Plan | `courseware/LP-Full Stack React with Vibe Coding.docx` |
 | Learner Guide | `courseware/LG-Full Stack React with Vibe Coding.docx` |
 

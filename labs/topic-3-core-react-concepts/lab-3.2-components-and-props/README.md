@@ -2,6 +2,9 @@
 
 > **Topic 3** · ~50 min · Builds on Lab 3.1
 
+### 📖 The build so far
+By the end of the last lab, SkillForge's landing page was one big file and you understood how JSX renders. **In this lab you add:** structure — you split the monolith into real component files (`Navbar`, `Hero`, `CourseCard`, `Footer`) and make `CourseCard` accept a single `course` object as a prop. By the end you'll have a properly componentised SkillForge.
+
 ## What you will build
 
 You will break the vibe-coded monolith apart. Right now the landing page is one giant
@@ -269,3 +272,7 @@ static. Topic 4 adds the state that makes it interactive.
 | `Cannot destructure property 'emoji' of 'course' as it is undefined` | `<CourseCard />` was rendered without a `course` prop | Always pass `course={{...}}`; or add a default like `{ course = {} }` while debugging |
 | Card shows nine `undefined`s | Still passing flat props (`title=...`) to the new object-based `CourseCard` | Wrap the fields in one object: `course={{ title: '...', ... }}` |
 | Console warning about a duplicate `key` (later) | Not relevant yet — appears in Lab 3.3 when you `.map()` | Handled in the next lab |
+
+---
+### ✅ SkillForge after this lab
+SkillForge is split into reusable component files, with `CourseCard` driven by a single `course` prop.

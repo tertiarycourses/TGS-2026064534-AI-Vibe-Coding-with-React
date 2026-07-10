@@ -2,6 +2,9 @@
 
 > **Topic 6** · ~50 min · Builds on Lab 6.1
 
+### 📖 The build so far
+By the end of the last lab, SkillForge had static Home, Courses and About routes. **In this lab you add:** dynamic routing — a course detail page at `/courses/:slug`, a real 404 route, and filters that live in the URL. By the end you'll have deep-linkable SkillForge course pages.
+
 ## What you will build
 
 A **course detail page** at `/courses/:slug` that loads one course from Neon
@@ -189,3 +192,7 @@ open/closed); URL state is for anything worth sharing or restoring.
 | Detail page shows the previous course after navigating | Effect dependency array is `[]`. | Depend on `[slug]` so it refetches. |
 | `Cannot read properties of null (reading 'title')` | Rendered the course before the null/loading guards. | Return early for loading / error / not-found first. |
 | Filter resets on refresh | Filters kept in `useState`. | Read/write them with `useSearchParams`. |
+
+---
+### ✅ SkillForge after this lab
+Every course has its own `/courses/:slug` page, filters live in the URL, and unknown paths hit a real 404.

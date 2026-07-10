@@ -2,6 +2,9 @@
 
 > **Topic 1** · ~40 min · Builds on nothing (this is the very first lab)
 
+### 📖 The build so far
+Nothing exists yet — this is the very first lab, so SkillForge starts as just an idea. **In this lab you add:** the toolchain (Node 22, VS Code, an AI coding agent) and a freshly scaffolded Vite + React project. By the end you'll have a running dev server showing your first SkillForge heading at `http://localhost:5173`.
+
 ## What you will build
 
 A working React development environment and a freshly scaffolded Vite + React
@@ -241,3 +244,7 @@ no configuration from you.
 | Blank white page, console says `Target container is not a DOM element` | `#root` is missing or renamed in `index.html`. | Restore `<div id="root"></div>`; the id must match `getElementById('root')` in `main.jsx`. |
 | `Port 5173 is in use` | Another dev server is already running. | Stop the other server, or let Vite pick the next free port (it offers one). |
 | Changes don't show in the browser | The dev server isn't running, or you edited a file outside `src/`. | Confirm `npm run dev` is still running in the terminal; edit files under `src/`. |
+
+---
+### ✅ SkillForge after this lab
+A Vite + React project called SkillForge runs live at `localhost:5173` and hot-reloads every edit.

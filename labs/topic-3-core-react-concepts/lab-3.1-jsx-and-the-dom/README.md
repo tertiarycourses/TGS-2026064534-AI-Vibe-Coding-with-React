@@ -2,6 +2,9 @@
 
 > **Topic 3** · ~35 min · Builds on Topic 2 (the deployed landing page)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge was a deployed landing page you built by prompting. **In this lab you add:** the understanding beneath it — how JSX compiles to `React.createElement` calls and how the Virtual DOM reconciles changes, explored with a small live demo component. By the end you'll have a clear mental model of how your JSX becomes real DOM.
+
 ## What you will build
 
 A single teaching component, `DomVsReact`, with two side-by-side counters. The left
@@ -224,3 +227,7 @@ array entries apart across renders.
 | The React counter does not update | Read/wrote a plain variable instead of calling `setCount` | Only `setCount(...)` triggers a re-render; a normal `count = count + 1` does nothing visible |
 | Console warning: `Invalid DOM property 'for'. Did you mean 'htmlFor'?` | Used the HTML `for` attribute on a `<label>` | Rename `for` to `htmlFor` (as `class` becomes `className`) |
 | Parsing error around an `<input>` or `<img>` | An empty (void) element was not self-closed | Self-close it: `<input />`, `<img />`, `<br />` |
+
+---
+### ✅ SkillForge after this lab
+A small demo component makes JSX-to-DOM and the Virtual DOM visible, grounding the rest of the course.

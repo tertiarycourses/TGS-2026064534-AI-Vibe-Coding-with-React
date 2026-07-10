@@ -2,6 +2,9 @@
 
 > **Topic 6** · ~45 min · Builds on Lab 5.4
 
+### 📖 The build so far
+By the end of the last lab, SkillForge was a single authenticated page. **In this lab you add:** client-side routing with React Router — `Home`, `Courses` and `About` pages sharing one layout with a persistent navbar. By the end you'll have a multi-page SkillForge that navigates without full reloads.
+
 ## What you will build
 
 You will turn SkillForge from one long scrolling page into a real
@@ -217,3 +220,7 @@ deep link 404s.** You will confirm this on the deployed app in Lab 6.4.
 | Home page doesn't render at `/` | Missing `index` on the child route. | Use `<Route index element={<HomePage/>} />`, not `path="/"`. |
 | Active styling never turns on | Passed a plain object/string to `style`/`className` instead of a function. | Use the render-prop form: `style={({ isActive }) => ...}`. |
 | A custom 404 page never shows, or it hides real pages | `<Route path="*">` is missing, or placed above the other routes so it matches first. | Add it **last** inside `<Routes>` so it only matches unmatched paths. |
+
+---
+### ✅ SkillForge after this lab
+SkillForge is a multi-page app — Home, Courses and About routes share a layout and navigate instantly.

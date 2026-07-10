@@ -2,6 +2,9 @@
 
 > **Topic 4** · ~45 min · Builds on Lab 4.4 (Context + reducer)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge kept theme and cart in Context. **In this lab you add:** your own reusable logic — you extract `useLocalStorage` and `useDebounce` custom hooks and wire the debounced hook into the search box. By the end you'll have a SkillForge whose repeated logic lives in clean, testable custom hooks.
+
 ## What you will build
 
 You will extract two reusable hooks and wire one of them in. `useLocalStorage(key,
@@ -22,11 +25,6 @@ your own.
 | Return-shape conventions | Tuple `[value, setValue]` like `useState`; object `{ a, b }` for many named fields. |
 | Debouncing | Delay reacting to a fast-changing value until it settles. |
 | Spotting extractable logic | `useState` + `useEffect` that recur together are a hook waiting to be named. |
-
-> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) factors its storage into a
-> `useLocalStorage` hook and runs its search box through a `useDebounce` hook — the same two hooks you
-> extract here, living in a five-file app instead of the whole catalogue. Open its `hooks/` folder and
-> compare them line for line with yours: `cd projects/notes-app && npm install && npm run dev`
 
 ## Before you start
 
@@ -238,3 +236,7 @@ hook" — turning a wall of generated code into something reusable and testable.
 | "Invalid hook call" | The hook is called conditionally, or isn't named `useX`. | Call it unconditionally at the top level; prefix the name with `use`. |
 | Two components unexpectedly share a value | Assuming a custom hook shares state (it doesn't), or using a module-level variable. | For shared state use Context; a hook gives each caller its own state. |
 | `JSON.parse` crashes on load | Corrupt or non-JSON value already in storage. | Wrap the read in `try/catch` and fall back to `initialValue`. |
+
+---
+### ✅ SkillForge after this lab
+Reusable `useDebounce` and `useLocalStorage` hooks power a debounced search and tidy up persistence.

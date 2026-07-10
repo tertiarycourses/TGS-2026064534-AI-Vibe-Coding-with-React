@@ -2,6 +2,9 @@
 
 > **Topic 2** · ~40 min · Builds on Lab 2.1 (your project is on GitHub)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge lived in a GitHub repository. **In this lab you add:** a real deployment — you connect the repo to Vercel and ship the landing page to the public internet. By the end you'll have SkillForge live at a shareable `*.vercel.app` URL that redeploys on every push.
+
 ## What you will build
 
 You will first understand what "building" a React app actually means by running
@@ -344,3 +347,7 @@ resort to a `404.html` copy trick or a `HashRouter`.
 | Neon calls fail in production but work locally (Topic 5+) | Env vars set in `.env.local` are not uploaded to Vercel. | Add `VITE_NEON_DATA_API_URL` and `VITE_NEON_AUTH_URL` in Vercel **Settings → Environment Variables**, then redeploy. |
 | An env var you set does not appear in the app | Missing the `VITE_` prefix, so Vite did not expose it. | Rename it to start with `VITE_` and redeploy (only if it is truly public). |
 | `vercel.json` ignored | Invalid JSON (often a trailing comma) or not committed/pushed. | Validate the JSON and confirm it is in the pushed commit. |
+
+---
+### ✅ SkillForge after this lab
+SkillForge is live on a public Vercel URL and auto-deploys whenever you push to GitHub.

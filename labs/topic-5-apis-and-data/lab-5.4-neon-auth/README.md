@@ -2,6 +2,9 @@
 
 > **Topic 5** · ~55 min · Builds on Lab 5.3
 
+### 📖 The build so far
+By the end of the last lab, anyone could read and write SkillForge's enrollments. **In this lab you add:** accounts — sign up and sign in with Neon Auth, and Row-Level Security so each user only sees and edits their own enrollments. By the end you'll have a SkillForge where data is scoped per authenticated user.
+
 ## What you will build
 
 Login. An `AuthContext` that tracks the current session with Neon Auth's
@@ -271,3 +274,7 @@ trace. The fix is always in the Neon Console — add the origin — never in the
 | A wrong password silently does nothing | You didn't read `error` from the resolved `{ data, error }`. | Auth calls never throw — check `error` after every one. |
 | Enroll still fails after signing in | `AuthProvider` missing/mis-ordered, so no token is attached. | Ensure `<AuthProvider>` wraps `<App/>` in `main.jsx`; check the navbar shows Sign out. |
 | `useAuth must be used inside an <AuthProvider>` | A component using `useAuth` renders outside the provider. | Move it inside the `<AuthProvider>` tree in `main.jsx`. |
+
+---
+### ✅ SkillForge after this lab
+Users can sign up and sign in with Neon Auth, and RLS scopes every enrollment to its owner.

@@ -2,6 +2,9 @@
 
 > **Topic 1** · ~45 min · Builds on Lab 1.1
 
+### 📖 The build so far
+By the end of the last lab, SkillForge was a running Vite dev server showing a single heading. **In this lab you add:** your first real React component — a `CourseCard` that displays one course's title, level, seats and price. By the end you'll have one hand-built card rendering on the page.
+
 ## What you will build
 
 Your first real React component: a `CourseCard` that displays one course from the
@@ -234,3 +237,7 @@ card shows, you change what the parent passes in.
 | `CourseCard is not defined` | Forgot to import it in `App.jsx`. | Add `import CourseCard from './components/CourseCard'`. |
 | Nothing renders / blank card | Component name is lowercase, so React treats `<courseCard>` as an unknown HTML tag. | Capitalise the component and the tag: `CourseCard`. |
 | `style` throws "objects are not valid as a React child" or won't apply | Wrote `style={{...}}` wrong or passed a string. | Inline styles need an object: `style={{ fontSize: '2rem' }}`. |
+
+---
+### ✅ SkillForge after this lab
+A reusable `CourseCard` component renders one course’s details on the page.

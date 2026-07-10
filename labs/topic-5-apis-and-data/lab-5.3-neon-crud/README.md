@@ -2,6 +2,9 @@
 
 > **Topic 5** · ~55 min · Builds on Lab 5.2
 
+### 📖 The build so far
+By the end of the last lab, SkillForge read its catalogue from Neon but enrollments still lived in the browser. **In this lab you add:** full CRUD — enrollments are inserted, updated and deleted directly in Neon Postgres. By the end you'll have SkillForge storing every enrollment in the database.
+
 ## What you will build
 
 The write side of the app. A `useEnrollments` hook exposing
@@ -286,3 +289,7 @@ it's the security model working exactly as designed, and it's the precise gap La
 | An update changed **every** row | `update()`/`delete()` with no `.eq()` filter. | Always filter writes: `.eq('id', id)`. |
 | Enrolling twice throws a raw Postgres error | You didn't handle `23505` (unique violation). | Catch `error.code === '23505'` and return a friendly message. |
 | `JSON object requested, multiple (or no) rows returned` | `.single()` when the result wasn't exactly one row. | Use `.maybeSingle()` when zero rows is valid, or fix the filter. |
+
+---
+### ✅ SkillForge after this lab
+Enrollments are created, updated and deleted in Neon — SkillForge’s cart is now database-backed.

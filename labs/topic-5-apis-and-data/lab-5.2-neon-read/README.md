@@ -2,6 +2,9 @@
 
 > **Topic 5** · ~50 min · Builds on Lab 5.1
 
+### 📖 The build so far
+By the end of the last lab, SkillForge could fetch from a public API but its catalogue was still a hardcoded array. **In this lab you add:** a real database — you provision a Neon Postgres project, load the courses table and read the catalogue live from it. By the end you'll have SkillForge rendering courses straight from Postgres.
+
 ## What you will build
 
 You will stand up a **real backend**: a free Neon project running Postgres,
@@ -317,3 +320,7 @@ mandatory restart, and hence the separate step to set the same vars in Vercel.
 | CORS preflight failure in the console | Your dev origin isn't allow-listed in Neon. | Add `http://localhost:5173` to Neon's allowed origins. |
 | Works locally, live site blank | Vercel doesn't have the env vars. | Add both `VITE_NEON_*` vars in Vercel → Settings → Environment Variables, then redeploy. |
 | `courses.map is not a function` | You stored the whole response instead of `data`. | Destructure `const { data, error } = await …` and set `data` (the array). |
+
+---
+### ✅ SkillForge after this lab
+The SkillForge catalogue reads live from a Neon Postgres database instead of a local array.

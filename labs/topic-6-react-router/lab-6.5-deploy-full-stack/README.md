@@ -2,6 +2,9 @@
 
 > **Topic 6** · ~60 min · Builds on Lab 6.4 · The final lab
 
+### 📖 The build so far
+By the end of the last lab, the complete SkillForge ran on your laptop against a dev database. **In this lab you add:** a production deployment — the front-end on Vercel, a production Neon branch with the schema and GRANTs, working auth, and a correct CORS allow-list. By the end you'll have the full-stack SkillForge live on the public internet.
+
 ## What you will build
 
 You will take the assembled SkillForge app from Lab 6.4 and put it on the public
@@ -382,3 +385,7 @@ Open the deployed site with DevTools open:
 | Build fails: can't find `package.json` | Root Directory left at repo root. | Set Vercel Root Directory to `skillforge`. |
 | Enroll/sign-in works in preview but writes show up in prod | Preview env vars point at the production branch. | Set Preview `VITE_NEON_*` to a **dev branch**'s URLs (Neon–Vercel integration). |
 | A newer beta broke the build on Vercel | `@neondatabase/neon-js` caret range pulled a new beta. | Pin the exact version in `package.json` and commit the lockfile. |
+
+---
+### ✅ SkillForge after this lab
+The full-stack SkillForge — database, auth and all — is live in production on Vercel + Neon.

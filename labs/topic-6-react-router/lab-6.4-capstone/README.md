@@ -2,6 +2,9 @@
 
 > **Topic 6** · ~75 min · Builds on Lab 6.3 · The capstone
 
+### 📖 The build so far
+By the end of the last lab, every major SkillForge feature existed in isolation. **In this lab you add:** the assembly — you wire routing, auth, the Neon-backed catalogue, the cart and the dashboard into one coherent app and self-grade it against a rubric. By the end you'll have a complete, working SkillForge you have graded yourself.
+
 ## What you will build
 
 Nothing new to *invent* — this is where you **assemble** the whole thing. This
@@ -299,3 +302,7 @@ properly. **Now go to Lab 6.5 and ship it.**
 | Sign-up fails / rejected | `signUp.email` called without `name`. | Pass `{ email, password, name }`. |
 | Enrollments never load for a signed-in user | Schema/RLS/GRANT not applied on this branch. | Re-run `neon/schema.sql`; verify the `authenticated` grants and policies exist. |
 | Refresh on `/dashboard` logs you out | `ProtectedRoute` lost its `loading` gate. | Restore `if (loading) return …` before the `!user` check. |
+
+---
+### ✅ SkillForge after this lab
+The full SkillForge app is assembled end-to-end and measured against a self-grading rubric.

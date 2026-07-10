@@ -2,6 +2,9 @@
 
 > **Topic 4** · ~45 min · Builds on Topic 3 (your componentised SkillForge catalogue)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge had a searchable, filterable catalogue. **In this lab you add:** an enrollment cart — `useState` in `App` tracks which courses are enrolled, and each card gets an Enroll / Remove button. By the end you'll have a working in-memory cart at the top of SkillForge.
+
 ## What you will build
 
 You will make SkillForge *interactive* for the first time. Each course card gets
@@ -22,12 +25,6 @@ open.
 | Updater form | `setX(prev => …)` reads the latest state — the safe way to update from the previous value. |
 | Immutable update | Replace arrays/objects with new ones (`[...]`, `filter`, `map`); never mutate in place. |
 | Lifting state up | Put shared state in the closest common parent, pass it down as props. |
-
-> **🔬 See it isolated —** [TaskFlow](../../../projects/kanban-gantt/) is a small Kanban/Gantt board
-> whose whole state lives in one place and only ever updates immutably — the same lifting-state-up
-> and "never mutate" rules you meet here, with drag-to-reorder layered on top. Run it, then swap a
-> `[...prev]` for a `.push()` in its update logic and watch the board stop re-rendering:
-> `cd projects/kanban-gantt && npm install && npm run dev`
 
 ## Before you start
 
@@ -252,3 +249,7 @@ first render. You will use this for real in Lab 4.2 to read the saved cart out o
 | The summary shows a stale total | You stored the total in its own `useState`. | Delete that state; derive `total` during render from `cart` + `courses`. |
 | Each card has its own separate cart | `useState` was placed inside `CourseCard`. | Lift the cart to `App`; pass `enrolled` and callbacks down as props. |
 | Changing a field on an object in state does nothing | Mutated the object in place (`obj.x = …`) — same reference. | Spread a new object: `setObj(prev => ({ ...prev, x }))`. |
+
+---
+### ✅ SkillForge after this lab
+SkillForge tracks enrolled courses in `App` state, with Enroll and Remove buttons on every card.

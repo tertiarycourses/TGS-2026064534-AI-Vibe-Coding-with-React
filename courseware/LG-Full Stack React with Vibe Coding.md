@@ -1,6 +1,6 @@
 # Build Full Stack React Web App with Vibe Coding — Learner Guide
 
-**WSQ Course Code:** TGS-2020505042  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v2.0 · 11 July 2026**
+**WSQ Course Code:** TGS-2020505042  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v3.0 · 11 July 2026**
 
 ## Contents
 
@@ -21,6 +21,7 @@
   - [Deep Dive — What vibe coding actually is](#deep-dive--what-vibe-coding-actually-is)
   - [Deep Dive — Why JSX is not HTML](#deep-dive--why-jsx-is-not-html)
   - [Deep Dive — Components and props: functions and their arguments](#deep-dive--components-and-props-functions-and-their-arguments)
+  - [Deep Dive — A component is a pure function](#deep-dive--a-component-is-a-pure-function)
   - [Lab 1.1 — Set Up Your Vibe Coding Workspace](#lab-11--set-up-your-vibe-coding-workspace)
   - [Lab 1.2 — Your First Vibe-Coded Component](#lab-12--your-first-vibe-coded-component)
   - [Lab 1.3 — Vibe-Code the SkillForge Landing Page](#lab-13--vibe-code-the-skillforge-landing-page)
@@ -39,6 +40,7 @@
   - [Deep Dive — The Virtual DOM and declarative UI](#deep-dive--the-virtual-dom-and-declarative-ui)
   - [Deep Dive — Keys are identity, and why key={index} bites](#deep-dive--keys-are-identity-and-why-keyindex-bites)
   - [Deep Dive — Composition, events and controlled inputs](#deep-dive--composition-events-and-controlled-inputs)
+  - [Deep Dive — State: a component's memory](#deep-dive--state-a-components-memory)
   - [Lab 3.1 — JSX and the Virtual DOM](#lab-31--jsx-and-the-virtual-dom)
   - [Lab 3.2 — Components and Props](#lab-32--components-and-props)
   - [Lab 3.3 — Lists, Keys and Conditional Rendering](#lab-33--lists-keys-and-conditional-rendering)
@@ -49,6 +51,8 @@
   - [Deep Dive — State is a snapshot, and updates are immutable](#deep-dive--state-is-a-snapshot-and-updates-are-immutable)
   - [Deep Dive — useEffect: dependencies, cleanup and StrictMode](#deep-dive--useeffect-dependencies-cleanup-and-strictmode)
   - [Deep Dive — useRef, Context and the shape of shared logic](#deep-dive--useref-context-and-the-shape-of-shared-logic)
+  - [Deep Dive — What a hook is, and why the rules exist](#deep-dive--what-a-hook-is-and-why-the-rules-exist)
+  - [Deep Dive — useRef: two jobs and the escape hatch to the DOM](#deep-dive--useref-two-jobs-and-the-escape-hatch-to-the-dom)
   - [Lab 4.1 — useState — State, Snapshots and Immutability](#lab-41--usestate--state-snapshots-and-immutability)
   - [Lab 4.2 — useEffect — Side Effects and Cleanup](#lab-42--useeffect--side-effects-and-cleanup)
   - [Lab 4.3 — useRef — DOM Access and Values That Don't Re-render](#lab-43--useref--dom-access-and-values-that-dont-re-render)
@@ -75,11 +79,7 @@
   - [Lab 6.3 — Protected Routes and Nested Dashboards](#lab-63--protected-routes-and-nested-dashboards)
   - [Lab 6.4 — Capstone — Assemble the Full-Stack App](#lab-64--capstone--assemble-the-full-stack-app)
   - [Lab 6.5 — Deploy the Full-Stack App to Vercel and Neon](#lab-65--deploy-the-full-stack-app-to-vercel-and-neon)
-- [The Illustration Projects](#the-illustration-projects)
-  - [QuickNotes — a note-taking app](#quicknotes--a-note-taking-app)
-  - [TaskFlow — Kanban board and Gantt chart](#taskflow--kanban-board-and-gantt-chart)
-  - [Crypto Dash — a live API dashboard](#crypto-dash--a-live-api-dashboard)
-  - [ShopKart — Context and useReducer](#shopkart--context-and-usereducer)
+  - [Lab 6.6 — Mini-Capstone — Add Course Reviews, On Your Own](#lab-66--mini-capstone--add-course-reviews-on-your-own)
 - [Appendix A — The AI React Bug Checklist](#appendix-a--the-ai-react-bug-checklist)
 - [Appendix B — Troubleshooting](#appendix-b--troubleshooting)
 - [Appendix C — Glossary](#appendix-c--glossary)
@@ -87,7 +87,7 @@
 
 ## Introduction
 
-This Learner Guide accompanies the WSQ course Build Full Stack React Web App with Vibe Coding (TGS-2020505042), conducted by Tertiary Infotech Academy Pte Ltd. It provides step-by-step instructions for all 24 hands-on labs, organised by the six course topics, together with an explanation of the key concept behind every lab.
+This Learner Guide accompanies the WSQ course Build Full Stack React Web App with Vibe Coding (TGS-2020505042), conducted by Tertiary Infotech Academy Pte Ltd. It provides step-by-step instructions for all 25 hands-on labs, organised by the six course topics, together with an explanation of the key concept behind every lab.
 
 Across the course you build one application: SkillForge Academy, a full-stack React course catalogue with a Neon Postgres database, user accounts, a private dashboard and a live public URL. Each topic adds a layer to the same app, so nothing you build is thrown away.
 
@@ -368,6 +368,28 @@ function CourseCard() {
 
 > **Note:** Capitalised function in, JSX out — that is the whole idea.
 
+**What a component really is**
+
+Think of it like… A component is a vending machine: press the same buttons (props) and the same snack (UI) always drops out.
+
+- A component is a plain function: it takes props in and returns one JSX tree describing the UI.
+- Its name must be capitalised, or React reads <thing/> as a literal HTML tag, not your function.
+- It must return a single root — one tree — because a JavaScript function returns exactly one value.
+- A component should be pure: given the same props, it must always return the same output.
+- Purity means no surprises in render — no fetching, timers or mutation; those belong in effects.
+
+```bash
+
+function CourseCard({ title }) {
+  return <h3>{title}</h3>   // one tree, no side effects
+}
+
+// same title in -> same markup out, every time
+
+```
+
+> **Note:** Same props in, same tree out — a capitalised, pure function.
+
 **JSX is a blueprint, not HTML**
 
 Think of it like… JSX is a blueprint, not the building — React reads it and constructs the real DOM from the instructions.
@@ -455,6 +477,28 @@ function CourseCard({ title, price = 0 }) {
 ```
 
 > **Note:** Props are read-only arguments that flow down from parent to child.
+
+**Destructuring and default props**
+
+Think of it like… Destructuring props is unpacking a labelled parcel at the door — you name each item as you lift it out.
+
+- Destructure props in the parameter list so each value has a clear name: function Card({ title, price }).
+- Set a default with = so a missing prop falls back instead of rendering undefined: ({ count = 0 }).
+- A default applies only when the prop is undefined — passing 0 or an empty string keeps your value.
+- Destructuring documents a component's inputs at a glance: its parameter list is its whole contract.
+- Collect leftover props with ...rest, then spread them onward: <button {...rest} /> forwards them.
+
+```bash
+
+function CourseCard({ title, price = 0, ...rest }) {
+  return <article {...rest}>{title} — ${price}</article>
+}
+
+<CourseCard title='React' price={480} id='c1' />
+
+```
+
+> **Note:** Destructure props for names; = gives defaults; ...rest forwards the rest.
 
 **The entry point: #root and main**
 
@@ -557,6 +601,33 @@ function CourseCard({ title, price = 0 }) {
 }
 
 <CourseCard title='React' price={480} />
+```
+
+
+### Deep Dive — A component is a pure function
+
+You already know a component is a JavaScript function that returns JSX, but there is a deeper property that makes React work at all, and it is worth stating plainly: a component should be a pure function of its props. Purity has a precise meaning here. Given the same props, a component must always return the same tree, and while it renders it must not change anything outside itself — no writing to variables declared elsewhere, no fetching, no timers, no direct DOM edits. It simply takes props in and returns a description of UI out, like a vending machine that drops the same snack every time the same button is pressed. The name is capitalised so React can tell your component apart from a built-in HTML tag, and it returns a single root element because a function returns exactly one value.
+
+Why does React demand this? Because purity is what lets React call your component whenever it likes, as often as it likes, and trust the result. React may render a component to build the Virtual DOM and then throw that render away; it may re-render it many times as state changes; in development StrictMode deliberately renders it twice to flush out impurity. If rendering had side effects — incrementing a counter, firing off a request — those would happen unpredictably and multiply. So React draws a hard line: rendering is for computing UI, and everything else, the side effects, happens elsewhere. Work triggered by the user goes in event handlers; work that must synchronise with an external system goes in useEffect (Topic 4). Keep render pure and your component becomes something React — and you — can reason about; break purity and you get the class of bugs that appear only sometimes, which are the hardest of all to find.
+
+Purity is also what makes composition safe. React builds complex interfaces by nesting small, pure components, and the mechanism that keeps this flexible is the children prop: whatever JSX you place between a component's opening and closing tags arrives inside it as props.children. A Card, a Modal or a Layout can then act as a picture frame that wraps any content without knowing what that content is. The design rule that follows is to favour composition over configuration — rather than piling boolean props onto one component to cover every possible variation, let it accept children and stay generic. A handful of small pure components you can slot together will take you much further than one enormous component with thirty configuration props.
+
+- A component should be pure: same props in, same tree out, with no side effects during render.
+- Purity lets React render freely — repeatedly, speculatively, twice in StrictMode — and trust the output.
+- Side effects belong in event handlers and useEffect, never in the body of a render.
+- Compose small pure components; the children prop lets a wrapper hold any content.
+
+```bash
+function Card({ title, children }) {
+  return (
+    <section className='card'>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+<Card title='React'><p>$480</p></Card>
 ```
 
 
@@ -1174,6 +1245,28 @@ function Badge({ label }) {        // label: a prop
 
 > **Note:** Props come from outside and are read-only; state is owned and mutable.
 
+**State: a component's memory**
+
+Think of it like… State is a component's memory — a notepad it keeps between renders, not scratch paper binned each time.
+
+- State is data a component owns and remembers across renders, unlike a local variable reset every render.
+- A plain let is recomputed and lost each render, so changing it can never update what is on screen.
+- useState gives a remembered value plus a setter: const [count, setCount] = useState(0).
+- Calling the setter does two things: it stores the new value and schedules a re-render to show it.
+- That re-render is the point — the UI redraws from the new state, so screen and data stay in step.
+
+```bash
+
+let n = 0        // reset every render — useless
+n = n + 1        // nothing on screen changes
+
+const [n, setN] = useState(0)
+setN(n + 1)      // stored, and schedules a re-render
+
+```
+
+> **Note:** State is remembered data; its setter stores the value and re-renders.
+
 **Composition and the children prop**
 
 Think of it like… The children prop is a picture frame — it does not care what photo you slide in, it just wraps whatever you hand it.
@@ -1372,6 +1465,28 @@ const [title, setTitle] = useState('')
   value={title}
   onChange={(e) => setTitle(e.target.value)}
 />
+```
+
+
+### Deep Dive — State: a component's memory
+
+Topic 3 introduces the single idea that turns a static page into an application: state. State is a component's memory — the data it owns and remembers from one render to the next. The reason a component needs a special mechanism for this, rather than an ordinary variable, is that a component function runs again from scratch on every render. Any plain variable you declare inside it is created fresh and thrown away each time, so incrementing it does nothing lasting and, crucially, cannot change what is on screen. Write let count = 0 and then count = count + 1 inside a component and the screen never moves, because the next render simply starts over at zero. State is the notepad React keeps for the component between renders; a local variable is scratch paper torn off and binned each time.
+
+You create state with useState, which hands back the current value and a setter: const [count, setCount] = useState(0). The setter is the important half, because calling it does two things at once. It stores the new value so the component will remember it on the next render, and it schedules a re-render so the screen catches up. That second step is precisely what a plain variable can never do. This is the loop at the heart of React: an event calls the setter, the setter records the new state and asks React to re-render, the component runs again, and it returns fresh JSX computed from the new state. You never touch the DOM yourself — you change state, and the declarative render you met earlier redraws the UI to match. State and screen stay in step by construction.
+
+Deciding whether a value should be state or a prop comes down to one question: does this component own the value, or was it given the value? Props come from the parent and are read-only; state is owned locally and can change over time. When several components need the same changing value, the answer is not to copy state into each of them — it is to lift the state up to their nearest common parent and pass it back down as props, so there is a single source of truth. Two rules from Topic 4 then govern how you change state safely, and they are worth previewing: within a render the state value is a fixed snapshot, and you replace it with a brand new value rather than mutating it in place. But the foundational idea comes first and is simpler — state is the memory that lets a component change, and the setter is what makes the screen follow.
+
+- State is data a component owns and remembers across renders; a local variable resets every render.
+- A plain variable cannot update the screen — only a setter both stores a value and re-renders.
+- The loop: event → setter → re-render → UI recomputed from the new state.
+- Ask 'owned or given?' — owned is state, given is a prop; lift shared state to a common parent.
+
+```bash
+let count = 0        // reset every render — useless
+count = count + 1    // the screen never moves
+
+const [count, setCount] = useState(0)
+setCount(count + 1)  // stored, and re-renders the UI
 ```
 
 
@@ -1648,6 +1763,28 @@ function Card({ open }) {
 
 > **Note:** Call hooks at the top level, in the same order, every render.
 
+**What a hook actually is**
+
+Think of it like… A hook is a power outlet on the render: plug in with use…() and your function taps React's memory and lifecycle.
+
+- A hook is a function whose name starts with 'use' that lets a function component use React features.
+- Hooks let a stateless function remember values (useState) and sync with the outside (useEffect).
+- React identifies each hook by the order it is called, so calls must run in the same order every render.
+- That is why hooks live at the top level — never inside an if, a loop, or a nested function.
+- Only components and other hooks may call hooks; a plain helper function cannot.
+
+```bash
+
+function Timer() {
+  const [n, setN] = useState(0)   // use… taps state
+  useEffect(() => { /* sync */ }, [])
+  return <p>{n}</p>
+}
+
+```
+
+> **Note:** A hook is a use…() function; React tracks it by call order.
+
 **State is a snapshot**
 
 Think of it like… State is a photograph, not a live feed — count is frozen at the value it had when this render's photo was taken.
@@ -1669,6 +1806,28 @@ setCount((c) => c + 1)  // updater: +2
 ```
 
 > **Note:** State is fixed per render; use setX(prev => ...) for dependent updates.
+
+**useState in depth**
+
+Think of it like… useState hands you a labelled box and its only key — read the box freely, but change it only with the key.
+
+- useState returns a pair: a current value and a setter — const [value, setValue] = useState(init).
+- Read value like any variable; change it only through the setter, never by assigning to value.
+- The value is a snapshot: it stays fixed for the whole render, even after you call the setter.
+- When the next value depends on the current one, pass a function: setValue(v => v + 1), the updater.
+- For a costly initial value, pass a function to useState so it runs once, not every render (lazy init).
+
+```bash
+
+const [count, setCount] = useState(0)
+const [rows] = useState(() => buildRows())  // lazy init
+
+setCount(count + 1)       // uses this render's snapshot
+setCount((c) => c + 1)    // updater: builds on latest
+
+```
+
+> **Note:** A [value, setter] pair: read value, set with the setter, updater for dependent.
 
 **Immutable updates**
 
@@ -1758,15 +1917,17 @@ const total = cart.reduce((s, i) => s + i.price, 0)
 
 Think of it like… A ref is a sticky note the renderer never reads — write to .current all you like and React will not repaint the screen.
 
-- useRef returns a mutable object whose .current value persists across renders.
-- Changing .current does not trigger a re-render — that is the whole point of it.
-- Use a ref for values that must survive renders but not drive the UI, like a timer or interval id.
-- Use it also to reach a real DOM node — for focus, scroll or measuring — via the ref prop.
+- useRef returns a mutable object, { current }, whose value persists across renders like state does.
+- But unlike state, writing to .current never triggers a re-render — that is its defining difference.
+- Job one: hold a value that must survive renders yet not drive the UI, like a timer or interval id.
+- Job two: get a handle to a real DOM node for focus, scroll or measurement, via the ref prop.
+- Reach for a ref, not state, when a change must be remembered but must NOT repaint the screen.
 - In React 19 ref is a normal prop, so you pass it straight to your own components — no forwardRef.
 
 ```bash
 
-const inputRef = useRef(null)
+const inputRef = useRef(null)   // job two: a DOM handle
+const timer = useRef(null)      // job one: a mutable box
 
 useEffect(() => inputRef.current.focus(), [])
 
@@ -1774,7 +1935,7 @@ useEffect(() => inputRef.current.focus(), [])
 
 ```
 
-> **Note:** A ref survives renders without causing one — for DOM nodes and stored ids.
+> **Note:** Two jobs — a DOM handle and a mutable box; neither triggers a re-render.
 
 **useContext ends prop drilling**
 
@@ -1882,6 +2043,57 @@ For state with several related operations, useReducer is often clearer than jugg
 const inputRef = useRef(null)
 useEffect(() => inputRef.current.focus(), [])
 <input ref={inputRef} />   // React 19: ref is a prop
+```
+
+
+### Deep Dive — What a hook is, and why the rules exist
+
+Before you can use hooks well, it helps to know what a hook actually is. A hook is simply a function whose name begins with 'use' and that lets a plain function component tap into React's built-in features: useState gives it memory, useEffect lets it synchronise with the outside world, useContext reads shared values, useRef holds a mutable box. Before hooks existed, only class components could do these things; hooks brought state and lifecycle to ordinary functions, which is why modern React is written almost entirely with them. A hook is a power outlet on the render: call use…() at the top of your function and it plugs into machinery React maintains on the component's behalf.
+
+Now the part that explains every rule you have been told to follow. React does not identify your hooks by name — it identifies them by the order in which they are called. Picture React keeping, for each component instance, an ordered list of memory slots. The first time the component renders, the first useState call claims slot one, the second useState claims slot two, the useEffect claims slot three, and so on down the list. On every subsequent render React walks that same list in the same order, handing slot one back to the first hook it meets, slot two to the second, and so on. It has no names to match on, only position. This is elegant and fast, but it has an ironclad requirement: the sequence of hook calls must be exactly the same on every single render.
+
+That single fact is the origin of the Rules of Hooks. If you call a hook inside an if, a loop, or after an early return, then on some renders that call happens and on others it does not — the slots shift, and slot two's state suddenly gets handed to what used to be slot three. The result is state attaching to the wrong hook, corrupt values, and crashes. So the rules are not arbitrary ceremony: call hooks only at the top level of a component or another hook, never conditionally, so the call order can never change; and call them only from React function components or your own custom hooks, because only those run inside React's render machinery. The eslint-plugin-react-hooks lint rules catch almost every violation automatically — treat a warning from them as a real bug, never as noise to silence. And note the consequence for custom hooks: because each component that calls a custom hook runs its hook calls in its own slot list, custom hooks share logic, not state — every caller gets its own independent copy.
+
+- A hook is a use…() function that lets a function component tap React's memory and lifecycle.
+- React tracks hooks by call order, matching each to a memory slot by position, not by name.
+- So the call order must be identical every render — no hooks in ifs, loops or after an early return.
+- Call hooks only from components or custom hooks; custom hooks share logic, not state.
+
+```bash
+function Profile({ id }) {
+  const [user, setUser] = useState(null)  // slot 1
+  const [open, setOpen] = useState(false) // slot 2
+  useEffect(() => { /* ... */ }, [id])    // slot 3
+  // order is identical every render, so slots line up
+}
+```
+
+
+### Deep Dive — useRef: two jobs and the escape hatch to the DOM
+
+useRef returns a small object with a single property, current, and it has two defining characteristics. Like state, the value survives across renders — React hands you back the same ref object every render, so whatever you stored in .current is still there. Unlike state, changing .current does not trigger a re-render. That combination is the whole point: a ref is a sticky note the renderer never reads. It is exactly the tool you want for a value that must be remembered but must not repaint the screen, and knowing when to reach for it instead of state is a real mark of understanding.
+
+Its first job is to be a mutable box for values that persist but should not drive the UI. The classic example is the id returned by setInterval or setTimeout: you need to keep it so you can clear the timer later, but it should never cause a render. A plain variable cannot do this because it is reset on every render; and state is the wrong tool because storing the id in state would trigger a needless re-render every time it changed, and could even feed stale values into closures. A ref sidesteps both problems. Any 'remember this between renders, but do not react to it' value — a previous prop, a mutable flag, a cached measurement — is a ref, not state.
+
+Its second job is to be an escape hatch to the real DOM. Most of the time you never touch the DOM in React; you describe UI as a function of state and let React do the rest. But a few things genuinely require a live DOM node — moving focus to an input, scrolling an element into view, measuring a box, playing a video. You attach a ref to an element with the ref prop, and after the element has mounted you read its methods off ref.current — typically inside a useEffect, because that runs after the DOM exists. A crucial React 19 simplification: ref is now an ordinary prop, so you can pass it straight through to your own components with no forwardRef wrapper, and a whole category of old boilerplate simply disappears. The discipline to keep is that refs are the escape hatch, not the main road: when state and declarative rendering can do the job, use them; reach for a DOM ref only for the handful of things state genuinely cannot express.
+
+- A ref persists across renders like state, but changing it never triggers a re-render.
+- Job one: a mutable box for values you must remember but must not repaint on — like a timer id.
+- Job two: a live handle to a real DOM node for focus, scroll or measurement, read in an effect.
+- Use a ref, not state, when a change must be remembered without repainting the screen.
+- React 19 makes ref a normal prop — pass it to your own components, no forwardRef needed.
+
+```bash
+const inputRef = useRef(null)   // job two: a DOM handle
+const timer = useRef(null)      // job one: a mutable box
+
+useEffect(() => {
+  inputRef.current.focus()      // DOM exists after mount
+  timer.current = setInterval(tick, 1000)
+  return () => clearInterval(timer.current)
+}, [])
+
+<input ref={inputRef} />        // React 19: ref is a prop
 ```
 
 
@@ -3101,121 +3313,87 @@ The live URL loads the catalogue signed out, a deep link works after a refresh, 
 ---
 
 
-## The Illustration Projects
+### Lab 6.6 — Mini-Capstone — Add Course Reviews, On Your Own
 
-SkillForge Academy shows you how the pieces of a real application fit together. That is exactly why it is a poor place to meet any one piece for the first time: a large app teaches architecture, but it hides the individual idea behind nine other ideas.
+Objective: extend the deployed app with a new full-stack feature, mostly by vibe-coding it yourself.
 
-So alongside it the course ships four small, standalone React apps. Each strips everything else away so that one cluster of concepts has nowhere to hide. They need no database and no accounts — clone, install, run. Open them when a concept refuses to click, and break them on purpose.
+Goal: With the app built and live, you add one brand-new end-to-end feature — course reviews and star ratings — mostly on your own. You write the prompts, read the generated code against everything this course taught you, correct it, and redeploy. This is the exam of the whole course: a new Neon table with its own RLS, a controlled form, a derived average, and a git push that puts it in production.
 
+**What you'll build**
 
-### QuickNotes — a note-taking app
+A reviews feature on the course detail page: a public list of star-rated reviews, a form only signed-in users see, a live average rating, and one-review-per-user enforced by the database — all deployed   (Tech & files: Neon (a new reviews table + GRANTs + RLS), a custom hook, controlled forms, derived state, Vercel redeploy.)
 
-Forms, controlled inputs, lists and keys, effects and custom hooks — with nothing else in the way.
+**Step-by-step**
 
-Why it exists: A form is the smallest place where React's 'state is the single source of truth' rule becomes unavoidable.
+1. Add the reviews table to neon/schema.sql and run it — mirror the enrollments RLS pattern
 
-**It isolates these concepts**
+   ```bash
+   create table public.reviews (
+  id bigint generated always as identity primary key,
+  user_id text not null default auth.user_id(),
+  course_id bigint not null references public.courses(id) on delete cascade,
+  rating int not null check (rating between 1 and 5),
+  body text not null,
+  unique (user_id, course_id)
+);
+   ```
 
-- Controlled inputs: value + onChange make React the source of truth.
-- One state object per form, updated with a computed key: [e.target.name].
-- e.preventDefault() stops the browser's native form submission.
-- Lists, keys, and two distinct empty states (no notes vs no matches).
-- useEffect with cleanup, plus useLocalStorage and useDebounce.
-- Prop drilling, felt on purpose — the shopping cart then fixes it.
+2. Grant and protect it — public read, owner-only writes
 
-**Run it**
+   ```bash
+   grant select on public.reviews to anonymous, authenticated;
+grant insert, update, delete on public.reviews to authenticated;
+alter table public.reviews enable row level security;
+create policy "public read" on public.reviews for select using (true);
+create policy "own writes" on public.reviews for insert to authenticated
+  with check ((select auth.user_id()) = user_id);
+   ```
 
-```bash
-cd projects/notes-app
-npm install
-npm run dev
-```
+3. Prompt for the data hook — useReviews(courseId) returning list, average, submit, remove
 
-> **Note:** Maps to Topic 3 (Labs 3.3–3.4) and Topic 4 (Labs 4.2, 4.5). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
+   ```bash
+   // Vibe prompt: 'Write src/hooks/useReviews.js like useEnrollments:
+// read reviews for a course_id (public), let a signed-in user submit and
+// delete THEIR review, handle the 23505 unique violation, and derive the
+// average and count at render — never store them.'
+   ```
 
----
+4. Read what the AI wrote — does it check error, handle 23505, and DERIVE the average?
 
+   ```bash
+   const average = count
+  ? reviews.reduce((s, r) => s + r.rating, 0) / count
+  : null   // derived at render, not stored
+   ```
 
-### TaskFlow — Kanban board and Gantt chart
+5. Build the star rating as real buttons (accessible), and a controlled review form
 
-A project manager with drag-and-drop columns and a hand-rolled Gantt timeline. No drag library, no chart library.
+   ```bash
+   <button type="button" onClick={() => onChange(n)}
+  aria-label={`Rate ${n} stars`}>★</button>
+   ```
 
-Why it exists: Reordering a list is where key={index} stops being a warning in the console and starts corrupting your data in front of you.
+6. Gate writing behind auth; show everyone the list
 
-**It isolates these concepts**
+   ```bash
+   {user ? <ReviewForm existing={myReview} onSubmit={submit} />
+      : <Link to="/login">Sign in to review</Link>}
+   ```
 
-- useReducer with named actions: MOVE_TASK, ADD_TASK, DELETE_TASK, REORDER.
-- Immutable nested updates — moving a task rewrites two columns at once.
-- A live toggle that switches key={index} on and off, so you SEE the bug.
-- useRef holds the dragged task id: it survives renders and causes none.
-- The Gantt bars, the counts and the date range are all derived at render.
-- Native HTML5 drag and drop, and a CSS-grid timeline — no libraries.
+7. Commit and push — Vercel redeploys automatically and your feature goes live
 
-**Run it**
-
-```bash
-cd projects/kanban-gantt
-npm install
-npm run dev
-```
-
-> **Note:** Maps to Topic 4 (Labs 4.1–4.4). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
-
----
-
-
-### Crypto Dash — a live API dashboard
-
-The full anatomy of a remote read: loading, error, empty and success — plus the race condition nobody tells you about.
-
-Why it exists: Every fetch has three states and AI-generated code writes two of them. This project makes the missing one impossible to ignore.
-
-**It isolates these concepts**
-
-- The four states rendered explicitly: loading, error, empty, success.
-- response.ok — fetch does NOT reject on a 404 or a 500, only on a network failure.
-- Why a useEffect callback must never be async, and the pattern that replaces it.
-- AbortController cancels a stale request so it cannot overwrite a fresh one.
-- Search and sort are derived at render; only the limit refetches.
-- A useFetch custom hook returning { data, loading, error, refetch }.
-
-**Run it**
-
-```bash
-cd projects/crypto-dash
-npm install
-npm run dev
-```
-
-> **Note:** Maps to Topic 5 (Lab 5.1). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
-
----
+   ```bash
+   git add -A && git commit -m 'feat: course reviews' && git push
+   ```
 
 
-### ShopKart — Context and useReducer
+**Test it**
 
-Feel prop drilling first, then delete it with Context. A global cart, a pure reducer, and a memoised provider.
+Signed out you can read reviews but not write; signed in you can post exactly one review, edit it, and delete it; the average updates live; a second account cannot delete your review (RLS); and after git push the feature is live on your Vercel URL.
 
-Why it exists: Context only makes sense once you have suffered threading a prop through four components that never use it.
+**Watch out for**
 
-**It isolates these concepts**
-
-- Prop drilling shown first — App → ProductList → ProductCard → button.
-- Context is dependency injection, not a state manager. It shares, it does not store.
-- createContext, <Provider value>, useContext, and a guard hook that throws.
-- useReducer with pure actions: ADD, REMOVE, INCREMENT, DECREMENT, CLEAR.
-- useMemo on the provider value, or every consumer re-renders on every render.
-- The cart total and badge count are derived — never mirrored into state.
-
-**Run it**
-
-```bash
-cd projects/shopping-cart
-npm install
-npm run dev
-```
-
-> **Note:** Maps to Topic 4 (Lab 4.4). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
+This is the mini-capstone — you drive it, mostly by prompting. The traps are the ones the course already taught: derive the average at render (never store it), handle the 23505 unique-violation, never send `user_id` (the column defaults to `auth.user_id()`), gate writing behind auth, and remember that RLS — not a client check — is what stops one user editing another's review. Finish by pushing so Vercel redeploys.
 
 ---
 

@@ -2,6 +2,9 @@
 
 > **Topic 5** · ~45 min · Builds on Lab 4.5 (custom hooks)
 
+### 📖 The build so far
+By the end of the last lab, SkillForge ran entirely on hardcoded local data. **In this lab you add:** your first network call — an `Our Instructors` band that fetches profiles from a public REST API and handles loading and error states. By the end you'll have SkillForge showing live data pulled over the network.
+
 ## What you will build
 
 An **"Our instructors"** band on the SkillForge home page whose data is pulled
@@ -20,13 +23,6 @@ extract the whole thing into a reusable `useFetch` hook.
 | Async `useEffect` | Why the effect callback itself must **not** be `async`, and the two correct patterns. |
 | `AbortController` | Cancels an in-flight request in the effect **cleanup**, killing race conditions. |
 | Custom hook (`useFetch`) | Extracting the loading/error/data machinery so every fetch reuses it (Lab 4.5). |
-
-> **🔬 See it isolated —** [Crypto Dash](../../../projects/crypto-dash/) is a single live-data
-> screen and nothing else: loading skeletons, an error panel with **Retry**, an empty state, the
-> `response.ok` check, `AbortController`, and a `useFetch` hook — every idea in this lab with no
-> catalogue around it. It calls the public CoinGecko API (no key needed). Throttle your network to
-> see the skeletons, then break the URL to see the error branch:
-> `cd projects/crypto-dash && npm install && npm run dev`
 
 ## Before you start
 
@@ -268,3 +264,7 @@ a side effect you start, you must be able to stop.
 | Console: `The user aborted a request` shown as an error | You treated `AbortError` as a real failure. | In the `catch`, ignore it: `if (err.name !== 'AbortError') setError(err)`. |
 | Requests fire forever / app freezes | Missing dependency array, so the effect runs every render. | Add `[]` (or `[url]`) as the second argument to `useEffect`. |
 | The spinner never disappears after an error | `setLoading(false)` runs only on success (inside `try` / the success `.then`). | Clear loading in a `finally` block / `.finally()` so it runs on failure too. |
+
+---
+### ✅ SkillForge after this lab
+SkillForge fetches and renders an `Our Instructors` band from a live public REST API.

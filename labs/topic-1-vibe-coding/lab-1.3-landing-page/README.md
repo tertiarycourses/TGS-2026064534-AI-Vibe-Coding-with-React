@@ -2,6 +2,9 @@
 
 > **Topic 1** · ~50 min · Builds on Lab 1.2
 
+### 📖 The build so far
+By the end of the last lab, SkillForge could render a single `CourseCard`. **In this lab you add:** the rest of the landing page around it — a navbar, a hero, a grid of six hand-written course cards and a footer. By the end you'll have a complete SkillForge landing page in one file.
+
 ## What you will build
 
 The full SkillForge Academy landing page: a **Navbar**, a **Hero** banner, a
@@ -224,3 +227,7 @@ then improve it.
 | `CourseCard is not defined` | Missing import at the top of `App.jsx`. | Add `import CourseCard from './components/CourseCard'`. |
 | The page has no styling | `index.css` isn't imported (it's imported in `main.jsx`) or class names are misspelled. | Keep `import './index.css'` in `main.jsx`; use the exact class names from `index.css`. |
 | Two components with the same name error | The agent redefined `CourseCard` inside `App.jsx` as well as importing it. | Keep `CourseCard` only in its own file; import it once. |
+
+---
+### ✅ SkillForge after this lab
+A full SkillForge landing page — navbar, hero, six course cards and footer — renders as a single page.
