@@ -22,6 +22,11 @@ single most misused hook in React and learn when *not* to reach for it.
 | StrictMode double-invoke | In dev, React mounts→unmounts→remounts each component to surface missing cleanup. |
 | Derived-state anti-pattern | Using `useEffect` to compute a value you could compute during render — avoid it. |
 
+> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) persists its notes to
+> `localStorage` using the exact lazy-init-plus-write-effect pair from this lab — no timers, no API,
+> nothing else in the way. Delete its write effect, add a note, refresh the page, and watch the note
+> vanish; put the effect back and it survives. `cd projects/notes-app && npm install && npm run dev`
+
 ## Before you start
 
 You need your finished Lab 4.1 app (cart in `App`). Then copy this lab's files:
@@ -138,6 +143,18 @@ The mechanism is: React renders your component (builds the UI description and
 paints it), and *then*, after the paint, runs your effects. Running effects after
 paint is deliberate — it keeps side effects from blocking the screen from updating.
 So the flow is always **render → commit to the DOM → run effects**.
+
+It helps to name the three moments in a component's life that effects hook into: **mount** (it is
+added to the screen for the first time), **update** (it re-renders because its state or props
+changed), and **unmount** (it is removed). Older React expressed these as separate class methods —
+`componentDidMount`, `componentDidUpdate`, `componentWillUnmount` — and you will still meet that
+vocabulary in articles and in AI-generated code. `useEffect` folds all three into one API, and the
+dependency array is how you choose which moments an effect cares about: `[]` runs on **mount** only;
+`[cart]` runs on mount *and* on every **update** where `cart` changed; and the function you `return`
+runs on **unmount** (and just before each re-run). So the countdown's `[]` effect starts its timer on
+mount and its returned `clearInterval` stops it on unmount — one hook expressing that component's
+whole lifecycle. Reading an effect as *"which lifecycle moments does this dependency array subscribe
+to?"* is the fastest way to tell at a glance whether it will run when you expect.
 
 The **dependency array** is how you control *when* an effect re-runs, and it has
 exactly three meaningful forms:

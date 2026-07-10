@@ -1,0 +1,328 @@
+/* SkillForge Academy — shared design tokens.
+   Every lab in this course uses these variables, so a component written in
+   Topic 1 still looks right when you drop it into the Topic 6 capstone. */
+
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --brand-soft: #eef2ff;
+
+  --ink: #111827;
+  --ink-soft: #4b5563;
+  --ink-faint: #9ca3af;
+
+  --surface: #ffffff;
+  --surface-alt: #f9fafb;
+  --line: #e5e7eb;
+
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: #dc2626;
+
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 6%);
+  --max-width: 1100px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+/* Topic 4 (useContext) flips this attribute on <html> to theme the whole app. */
+:root[data-theme='dark'] {
+  --ink: #f9fafb;
+  --ink-soft: #d1d5db;
+  --ink-faint: #6b7280;
+  --surface: #1f2937;
+  --surface-alt: #111827;
+  --line: #374151;
+  --brand-soft: #312e81;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+h1, h2, h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  background: var(--brand);
+  color: #fff;
+  transition: background 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--brand);
+  border-color: var(--line);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+input, select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+/* ---- Layout helpers used across every lab ---- */
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--line) 25%, var(--surface-alt) 50%, var(--line) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: var(--radius);
+  height: 180px;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+.powered-by {
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+/* ============================================================
+   QuickNotes — project-specific rules
+   ============================================================ */
+
+.notes-app {
+  max-width: 900px;
+}
+
+.app-header {
+  margin-bottom: 1.25rem;
+}
+
+.header-row {
+  align-items: baseline;
+}
+
+.header-row h1 {
+  margin: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.search-bar {
+  flex: 1 1 260px;
+}
+
+/* Tag chips ------------------------------------------------- */
+
+.tag-filter {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.chip-active {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.chip-active:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+/* Form ------------------------------------------------------ */
+
+.form-region {
+  margin-bottom: 1.5rem;
+}
+
+.note-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.note-form h2 {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.form-actions {
+  gap: 0.6rem;
+}
+
+/* Note cards ------------------------------------------------ */
+
+.note-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.note-card-head {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.note-card-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.note-body {
+  margin: 0;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+}
+
+.note-actions {
+  margin-top: auto;
+  gap: 0.5rem;
+}
+
+.note-actions .secondary {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.danger-btn {
+  color: var(--danger);
+}
+
+.danger-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+/* Empty state ---------------------------------------------- */
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+}
+
+.empty-state h3 {
+  margin: 0 0 0.35rem;
+}

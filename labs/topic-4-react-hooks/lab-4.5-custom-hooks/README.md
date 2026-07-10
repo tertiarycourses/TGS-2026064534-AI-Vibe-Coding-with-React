@@ -23,6 +23,11 @@ your own.
 | Debouncing | Delay reacting to a fast-changing value until it settles. |
 | Spotting extractable logic | `useState` + `useEffect` that recur together are a hook waiting to be named. |
 
+> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) factors its storage into a
+> `useLocalStorage` hook and runs its search box through a `useDebounce` hook — the same two hooks you
+> extract here, living in a five-file app instead of the whole catalogue. Open its `hooks/` folder and
+> compare them line for line with yours: `cd projects/notes-app && npm install && npm run dev`
+
 ## Before you start
 
 You need your finished Lab 4.4 app. Copy this lab's files:

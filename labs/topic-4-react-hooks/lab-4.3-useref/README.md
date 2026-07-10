@@ -196,6 +196,31 @@ Lab 4.2's countdown could just as well be held in a ref: you need to remember th
 timer id between renders so you can clear it, but the id is not something the UI
 displays, so it has no business being state.
 
+Here is that idea as runnable code — a start/stop timer, the canonical `useRef` example:
+
+```jsx
+const [seconds, setSeconds] = useState(0)   // displayed  → state
+const timerRef = useRef(null)               // interval id → ref
+
+function start() {
+  if (timerRef.current) return              // already running
+  timerRef.current = setInterval(() => setSeconds((s) => s + 1), 1000)
+}
+function stop() {
+  clearInterval(timerRef.current)
+  timerRef.current = null
+}
+```
+
+Notice the split. The *displayed* number is `useState`, because changing it must re-render the
+screen. The *interval id* is `useRef`, because you only need to remember it long enough to clear it
+later — the UI never shows it. Why not a plain `let timerId` variable? Because a function component
+re-runs top to bottom on every render, so a local variable is re-created (and reset to `null`) each
+time — the next render would lose the id and you could never stop the timer. A ref is the notebook
+React does not erase between renders; a plain variable is a whiteboard wiped on every re-render. That
+"persists across renders, but writing it causes none" pairing is exactly what a timer id — or a
+previous value, or any cross-render bookkeeping — needs.
+
 Finally, **`ref` as a prop in React 19.** For years, a function component could not
 receive a `ref` — `ref` was a reserved word that React intercepted, so to forward a
 ref to a child's DOM node you had to wrap the child in `forwardRef((props, ref) =>
@@ -235,3 +260,4 @@ code against the current version of the framework rather than accepting it blind
 | Multiple `/` shortcuts firing / listener leak | The keydown effect has no cleanup. | `return () => window.removeEventListener('keydown', onKeyDown)`. |
 | Search box does not update as you type | You stored the query in a ref instead of state. | The query is displayed, so it must be `useState`; keep refs for the DOM node. |
 | `forwardRef is not defined` | Half-migrated code mixes the old wrapper with a `ref` prop. | Delete `forwardRef`; take `ref` as a normal prop (React 19). |
+| A timer can't be stopped / `clearInterval` does nothing | The interval id was kept in a plain variable, reset to `null` on every render. | Store the id in a `useRef` so it survives re-renders; clear `timerRef.current`. |

@@ -133,16 +133,21 @@ Two consequences worth internalising now, because they shape Topic 5:
 │   └── package.json
 ├── neon/
 │   └── schema.sql            <- run this once in your Neon SQL Editor
-└── labs/
-    ├── topic-1-vibe-coding/
-    │   ├── lab-1.1-setup-workspace/
-    │   ├── lab-1.2-first-component/
-    │   └── lab-1.3-landing-page/
-    ├── topic-2-deploy-to-cloud/
-    ├── topic-3-core-react-concepts/
-    ├── topic-4-react-hooks/
-    ├── topic-5-apis-and-data/
-    └── topic-6-react-router/
+├── labs/
+│   ├── topic-1-vibe-coding/
+│   │   ├── lab-1.1-setup-workspace/
+│   │   ├── lab-1.2-first-component/
+│   │   └── lab-1.3-landing-page/
+│   ├── topic-2-deploy-to-cloud/
+│   ├── topic-3-core-react-concepts/
+│   ├── topic-4-react-hooks/
+│   ├── topic-5-apis-and-data/
+│   └── topic-6-react-router/
+└── projects/                 <- four standalone illustration apps (see below)
+    ├── notes-app/            (QuickNotes)
+    ├── kanban-gantt/         (TaskFlow)
+    ├── crypto-dash/          (Crypto Dash)
+    └── shopping-cart/        (ShopKart)
 ```
 
 **You build your own app.** In Lab 1.1 you scaffold a fresh `skillforge/` project.
@@ -195,6 +200,23 @@ Three files are shared by every lab and live only in the app, never in a snapsho
 
 Topic 2 and Lab 6.5 have no `src/` snapshots — those labs change configuration and
 deployment, not components.
+
+## The illustration projects
+
+The `projects/` folder holds four small, standalone React apps that sit *alongside*
+SkillForge. SkillForge shows how the pieces fit together into a real application —
+which is exactly why it is a poor place to meet any one piece for the first time.
+Each project below strips everything else away so that one cluster of concepts has
+nowhere to hide. None of them needs a database, an API key or an account: clone,
+`npm install`, `npm run dev`, then break them on purpose. Each project's own
+`README.md` carries the full walkthrough.
+
+| Project | Illustrates | Maps to |
+|---|---|---|
+| [`notes-app/`](projects/notes-app/) — **QuickNotes** | Controlled inputs, one-object forms, lists & keys, effects + cleanup, custom hooks, prop drilling | Topic 3 (Labs 3.3–3.4), Topic 4 (Labs 4.2, 4.5) |
+| [`kanban-gantt/`](projects/kanban-gantt/) — **TaskFlow** | `useReducer`, immutable nested updates, the `key={index}` bug (live toggle), `useRef`, derived data | Topic 4 (Labs 4.1–4.4) |
+| [`crypto-dash/`](projects/crypto-dash/) — **Crypto Dash** | Loading / error / empty / success, `response.ok`, no-async-effect, `AbortController`, `useFetch` | Topic 5 (Lab 5.1) |
+| [`shopping-cart/`](projects/shopping-cart/) — **ShopKart** | Prop drilling → Context, `useReducer`, guard hooks, `useMemo` on the provider value | Topic 4 (Lab 4.4) |
 
 ---
 

@@ -182,6 +182,17 @@ text, not as a live tag. That built-in escaping is your default XSS protection. 
 hatch, `dangerouslySetInnerHTML`, turns it back off and hands raw HTML to the browser —
 its scary name is the point. Only reach for it with content you fully trust.
 
+A few more rules fall out of the same "JSX is function calls" idea. **Every attribute is
+camelCased**, not just `className`: `onClick`, `tabIndex`, and `htmlFor` (JSX's stand-in for the
+HTML `for`, since `for` is a reserved word too). **Tags with no children must self-close** —
+`<input />`, `<img />`, `<br />` — because each tag is a function call that has to be closed; a bare
+`<input>` is tolerated in HTML but is a syntax error in JSX. And nesting is just nested calls:
+`<article><h3>{title}</h3></article>` compiles to roughly `jsx('article', { children: jsx('h3', {
+children: title }) })`, and a parent with several children gets a `children` *array*. That is the
+whole reason a component returns one root element — one function call returns one object — and it is
+why, once you render a *list* of children from an array (Lab 3.3), React needs a `key` to tell those
+array entries apart across renders.
+
 ## ✅ Check your work
 
 - [ ] Both counters increase by 1 on each click.
@@ -211,3 +222,5 @@ its scary name is the point. Only reach for it with content you fully trust.
 | `Cannot read properties of null (reading 'textContent')` | `getElementById` ran before the node existed, or the id is misspelled | Make sure the `id` in the handler exactly matches the `id` on the `<span>` |
 | `Unexpected token` around `{if (...)}` | Put a statement inside JSX braces | Use an expression: a ternary `{cond ? a : b}` or compute the value above the `return` |
 | The React counter does not update | Read/wrote a plain variable instead of calling `setCount` | Only `setCount(...)` triggers a re-render; a normal `count = count + 1` does nothing visible |
+| Console warning: `Invalid DOM property 'for'. Did you mean 'htmlFor'?` | Used the HTML `for` attribute on a `<label>` | Rename `for` to `htmlFor` (as `class` becomes `className`) |
+| Parsing error around an `<input>` or `<img>` | An empty (void) element was not self-closed | Self-close it: `<input />`, `<img />`, `<br />` |

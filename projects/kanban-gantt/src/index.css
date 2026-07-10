@@ -1,0 +1,456 @@
+/* SkillForge Academy — shared design tokens.
+   Every project in this course starts from these variables so a component
+   written in one lab still looks right when dropped into another. */
+
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --brand-soft: #eef2ff;
+
+  --ink: #111827;
+  --ink-soft: #4b5563;
+  --ink-faint: #9ca3af;
+
+  --surface: #ffffff;
+  --surface-alt: #f9fafb;
+  --line: #e5e7eb;
+
+  --ok: #059669;
+  --warn: #d97706;
+  --danger: #dc2626;
+
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px rgb(0 0 0 / 6%);
+  --max-width: 1100px;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--surface-alt);
+}
+
+:root[data-theme='dark'] {
+  --ink: #f9fafb;
+  --ink-soft: #d1d5db;
+  --ink-faint: #6b7280;
+  --surface: #1f2937;
+  --surface-alt: #111827;
+  --line: #374151;
+  --brand-soft: #312e81;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+h1, h2, h3 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+  background: var(--brand);
+  color: #fff;
+  transition: background 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--brand-dark);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--brand);
+  border-color: var(--line);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--brand-soft);
+}
+
+input, select, textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  width: 100%;
+}
+
+input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--danger);
+}
+
+/* ---------- TaskFlow-specific ---------- */
+
+.app-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.app-head h1 {
+  margin-bottom: 0.15rem;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 800px) {
+  .toolbar {
+    grid-template-columns: 2fr 1fr;
+    align-items: stretch;
+  }
+}
+
+.add-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.add-task > input[aria-label='Task title'] {
+  flex: 1 1 200px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.field input {
+  width: auto;
+}
+
+.key-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.key-toggle input {
+  width: auto;
+  margin-top: 0.25rem;
+}
+
+.key-toggle span {
+  display: flex;
+  flex-direction: column;
+}
+
+.key-toggle-hint {
+  font-size: 0.82rem;
+}
+
+.key-toggle.armed {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 1px var(--warn) inset;
+}
+
+/* ---------- Board ---------- */
+
+.board {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 760px) {
+  .board {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+}
+
+.column {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.column.is-over {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.column-head h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.column-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 60px;
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.task-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem;
+  box-shadow: var(--shadow);
+  cursor: grab;
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-title {
+  font-weight: 600;
+}
+
+.task-dates {
+  font-size: 0.78rem;
+  margin-bottom: 0.5rem;
+}
+
+.task-notes {
+  font-size: 0.85rem;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.task-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+button.small {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+}
+
+button.danger-text {
+  color: var(--danger);
+}
+
+/* ---------- Gantt ---------- */
+
+.gantt {
+  padding: 1rem;
+}
+
+.gantt-scroll {
+  overflow-x: auto;
+}
+
+.gantt-header,
+.gantt-body {
+  display: grid;
+  min-width: max-content;
+}
+
+.gantt-corner {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0.5rem 0.35rem;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 3;
+}
+
+.gantt-month {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.gantt-day {
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--ink-soft);
+  padding-bottom: 0.35rem;
+  border-left: 1px solid var(--line);
+}
+
+.gantt-day.weekend {
+  color: var(--ink-faint);
+}
+
+.gantt-body {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding-top: 0.4rem;
+  row-gap: 0.35rem;
+}
+
+.gantt-label {
+  font-size: 0.82rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 0.5rem;
+  display: flex;
+  align-items: center;
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+.gantt-stripe {
+  background: var(--surface-alt);
+  opacity: 0.7;
+  border-radius: 2px;
+}
+
+.gantt-today {
+  border-left: 2px solid var(--danger);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.gantt-bar {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0 0.6rem;
+  font-size: 0.72rem;
+  color: #fff;
+  overflow: hidden;
+  white-space: nowrap;
+  align-self: center;
+  height: 1.5rem;
+  z-index: 1;
+}
+
+.gantt-bar.status-todo {
+  background: var(--ink-faint);
+}
+
+.gantt-bar.status-doing {
+  background: var(--brand);
+}
+
+.gantt-bar.status-done {
+  background: var(--ok);
+}
+
+.gantt-bar-label {
+  opacity: 0.9;
+}
+
+.gantt-caption {
+  font-size: 0.8rem;
+  margin: 0.75rem 0 0;
+}
+
+:root {
+  --gantt-label-w: 150px;
+}

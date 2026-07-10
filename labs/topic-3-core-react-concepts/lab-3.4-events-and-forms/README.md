@@ -22,6 +22,12 @@ computed during render, and must **not** be stored in its own state.
 | `useState` | The hook that gives a component a piece of remembered state |
 | Derived state | Data you can compute from existing state — so you must NOT store it |
 
+> **🔬 See it isolated —** [QuickNotes](../../../projects/notes-app/) is nothing but a controlled
+> form and a list — the events-and-forms idea with the rest of SkillForge cleared away. It builds a
+> whole note out of one state object and a single `handleChange`, exactly the one-object-form pattern
+> in "Why it works" below. Read its form, then break it: type in a field after deleting the
+> `...prev` spread and watch the other fields wipe. `cd projects/notes-app && npm install && npm run dev`
+
 ## Before you start
 
 Continue from Lab 3.3. Copy this lab's snapshot over `src/`:
@@ -161,6 +167,29 @@ where the rest of the component can read it. On the `<form>`, `onSubmit={(e) =>
 e.preventDefault()}` stops the browser's default behaviour of reloading the page when the
 form is submitted (which would throw away all your React state).
 
+**One state object for a whole form.** The search box needs a single `useState`, but a real form —
+a sign-up, or the note editor in QuickNotes — has many fields, and one `useState` per field gets
+noisy fast. The tidier pattern is a single object in state and one handler for every input:
+
+```jsx
+const [form, setForm] = useState({ title: '', category: 'Frontend', level: 'Beginner' })
+
+function handleChange(e) {
+  setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+}
+```
+
+Each input carries a `name` that matches a key in the object and shares the one handler:
+`<input name="title" value={form.title} onChange={handleChange} />`. Two details make it work. The
+`[e.target.name]` is a **computed property key** — the square brackets tell JavaScript "use the
+*value* of `e.target.name` as the key," so a change on the `title` input writes to `form.title` and a
+change on the `level` select writes to `form.level`, all through one function. And the `...prev`
+spread is not optional: a state update *replaces* the object rather than merging into it, so without
+copying the existing fields first you would wipe every field except the one that just changed. It is
+the same immutable-update rule you will meet for arrays in Lab 4.1, here applied to an object. This
+keeps a ten-field form down to one piece of state and one handler — and on submit, `form` is already
+the shaped object you send off (or, in Topic 5, insert as a database row).
+
 **Now the lesson this whole lab is built around: derived state must not be stored.**
 `visible` is *entirely determined* by three things you already have — the full `courses`
 array and the two state values `query` and `category`. Anything you can compute from
@@ -231,3 +260,5 @@ up — the exact one-way-data-flow shape from Lab 3.2, now with interactivity ad
 | Handler fires immediately / infinite loop | Wrote `onClick={onSelect(category)}` (called it) | Wrap it: `onClick={() => onSelect(category)}` |
 | `Too many re-renders` | Called a setter directly in the render body (not inside a handler) | Only call setters from event handlers or effects, never during render |
 | Category buttons warn about missing `key` | `.map()` without a key | Add `key={category}` to each button |
+| Typing in one field of an object-form clears the others | Set state without spreading the previous object | `setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))` |
+| Every input writes to the same field | Used a fixed key (`{ name: e.target.value }`) instead of a computed one | Use square brackets: `{ [e.target.name]: e.target.value }` |

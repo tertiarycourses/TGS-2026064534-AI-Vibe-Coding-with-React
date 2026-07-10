@@ -23,6 +23,12 @@ open.
 | Immutable update | Replace arrays/objects with new ones (`[...]`, `filter`, `map`); never mutate in place. |
 | Lifting state up | Put shared state in the closest common parent, pass it down as props. |
 
+> **🔬 See it isolated —** [TaskFlow](../../../projects/kanban-gantt/) is a small Kanban/Gantt board
+> whose whole state lives in one place and only ever updates immutably — the same lifting-state-up
+> and "never mutate" rules you meet here, with drag-to-reorder layered on top. Run it, then swap a
+> `[...prev]` for a `.push()` in its update logic and watch the board stop re-rendering:
+> `cd projects/kanban-gantt && npm install && npm run dev`
+
 ## Before you start
 
 You need the finished Topic 3 app in `skillforge/`, where `App.jsx` already owns
@@ -181,6 +187,16 @@ appears to do nothing. Building a new array (`[...prev, id]`, `prev.filter(...)`
 `prev.map(...)`) gives React a new reference, so it knows to update. Treat every
 piece of state as read-only and always replace it.
 
+The same "replace, never mutate" rule covers **objects**, not just arrays. When a piece of state is
+an object — say a `{ title, level }` filter — you never assign to a field (`filter.level =
+'Beginner'`); you spread a fresh object with the one field changed: `setFilter(prev => ({ ...prev,
+level: 'Beginner' }))`. A mutated object keeps the same reference, so React skips the render, exactly
+as a `push` does. And there is a name for *why* the updater form is not merely a nicety here:
+**batching**. Inside a single event handler React groups your setter calls and applies them together
+before one re-render, so two calls that each read the plain `cart` snapshot collapse into a single
+change — the classic "I added twice but only one landed" bug. Passing `prev =>` hands each call the
+result of the previous one, so stacked updates in the same tick actually compose.
+
 Finally, **the Rules of Hooks**, and *why* they exist. You must call hooks only at
 the top level of a component — never inside an `if`, a loop, or a nested function —
 and only from React components or other hooks. The reason is delightfully simple:
@@ -235,3 +251,4 @@ first render. You will use this for real in Lab 4.2 to read the saved cart out o
 | "Rendered more hooks than during the previous render" | A `useState` is inside an `if`/loop/early return. | Move every hook to the top level, called unconditionally. |
 | The summary shows a stale total | You stored the total in its own `useState`. | Delete that state; derive `total` during render from `cart` + `courses`. |
 | Each card has its own separate cart | `useState` was placed inside `CourseCard`. | Lift the cart to `App`; pass `enrolled` and callbacks down as props. |
+| Changing a field on an object in state does nothing | Mutated the object in place (`obj.x = …`) — same reference. | Spread a new object: `setObj(prev => ({ ...prev, x }))`. |

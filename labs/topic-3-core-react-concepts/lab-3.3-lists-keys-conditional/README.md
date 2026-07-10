@@ -23,6 +23,14 @@ are no courses. Along the way you will meet the single most-misunderstood prop i
 | Early return | `if (empty) return <Empty />` before the main JSX |
 | The `0 &&` footgun | `count && <X />` renders a literal `0` when `count` is `0` |
 
+> **🔬 See it isolated —** two standalone apps strip these ideas out of SkillForge so you can break
+> them safely. [TaskFlow](../../../projects/kanban-gantt/) ships a live **"Use index as key
+> (broken)"** toggle: type into a card, flip the switch, drag the card to reorder the column, and
+> watch your typed text stay behind on the wrong card — the index-key bug from this lab, on demand.
+> [QuickNotes](../../../projects/notes-app/) renders its note list with `key={note.id}` and an
+> empty-state message, the clean version of the same pattern. Run one, break it, come back:
+> `cd projects/kanban-gantt && npm install && npm run dev`
+
 ## Before you start
 
 Continue from Lab 3.2. Copy this lab's snapshot over `src/`:
@@ -183,6 +191,22 @@ for a whole-component branch, like `CourseGrid`'s empty state: handle the specia
 first and let the rest of the function assume the normal case. All three are just
 JavaScript expressions producing values that React renders.
 
+**Conditionally *styling* an element** is the same trick aimed at an attribute instead of a whole
+element. Often a card should not appear or disappear — it should just *look* different based on its
+data (an "almost full" card, a "sold out" one). Because `className` takes a plain string, you build
+that string with a template literal and a ternary:
+
+```jsx
+<span className={`badge ${almostFull ? 'badge-warn' : ''}`}>Almost full</span>
+```
+
+The `badge` class is always applied; the second slot resolves to `'badge-warn'` when `almostFull` is
+true and to an empty string otherwise. Inline styles work the same way but take an *object*, so the
+ternary chooses a value rather than a class: `style={{ color: seats === 0 ? 'crimson' : 'inherit' }}`.
+Keep the distinction clear: conditional *rendering* (`{cond && <X/>}`) decides whether an element
+exists at all, while a conditional `className` or `style` keeps the element and changes how it looks.
+You will use both constantly, sometimes on the very same element.
+
 ## ✅ Check your work
 
 - [ ] `CourseGrid` renders via `.map()` with `key={course.id}` — no hardcoded cards remain.
@@ -216,3 +240,4 @@ JavaScript expressions producing values that React renders.
 | `Unexpected token` near an `if` inside JSX | Tried to put an `if` statement in `{}` | Use a ternary expression, or an early `return` above the JSX |
 | Every card is identical | Mapped but forgot to pass `course` (passed only `key`) | Pass both: `<CourseCard key={course.id} course={course} />` |
 | `courses.map is not a function` | `courses` prop was undefined or not an array | Ensure `App` passes `courses={courses}` and the import path is `./data/courses` |
+| A class won't apply conditionally | Tried to put an `if` inside `className={}` | Use a ternary in a template literal: `` className={`badge ${on ? 'badge-warn' : ''}`} `` |

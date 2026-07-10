@@ -99,8 +99,13 @@ never appear in client code or in any `VITE_`-prefixed variable.
 ├── LEARNER_GUIDE.md      # the full course: concepts, walkthroughs, appendices
 ├── skillforge/           # the finished reference implementation
 ├── neon/schema.sql       # tables, GRANTs, RLS policies, seed data
+├── projects/             # 4 standalone illustration apps (no backend needed)
+│   ├── notes-app/        # QuickNotes — forms, keys, effects, custom hooks
+│   ├── kanban-gantt/     # TaskFlow — useReducer, the key={index} bug, useRef
+│   ├── crypto-dash/      # Crypto Dash — loading/error/empty, AbortController
+│   └── shopping-cart/    # ShopKart — prop drilling → Context + useReducer
 ├── courseware/           # WSQ deliverables (PPT / LP / LG) + their build pipeline
-│   ├── Full Stack React with Vibe Coding-v1.0.pptx
+│   ├── Full Stack React with Vibe Coding-v2.0.pptx
 │   ├── LP-Full Stack React with Vibe Coding.docx
 │   ├── LG-Full Stack React with Vibe Coding.docx
 │   └── build/            # course_data.py + data_domainN.py drive all three artifacts
@@ -113,13 +118,30 @@ never appear in client code or in any `VITE_`-prefixed variable.
     └── topic-6-react-router/
 ```
 
+### Illustration projects
+
+SkillForge shows how the pieces fit together — which makes it a poor place to meet any one piece
+for the first time. Four small standalone apps in [`projects/`](projects/) each isolate one concept
+cluster. No database, no API key, no account: `npm install && npm run dev`.
+
+| Project | Illustrates | Maps to |
+|---|---|---|
+| [QuickNotes](projects/notes-app/) | Controlled inputs, one-object forms, lists & keys, effects, custom hooks | Topic 3, Topic 4 |
+| [TaskFlow](projects/kanban-gantt/) | `useReducer`, immutable updates, a **live `key={index}` bug toggle**, `useRef` | Topic 4 |
+| [Crypto Dash](projects/crypto-dash/) | Loading / error / empty / success, `response.ok`, `AbortController` | Topic 5 |
+| [ShopKart](projects/shopping-cart/) | Prop drilling → Context, `useReducer`, `useMemo` on the provider value | Topic 4 |
+
 ### Courseware (trainer deliverables)
 
 | Artifact | File |
 |---|---|
-| Slide deck (274 slides) | `courseware/Full Stack React with Vibe Coding-v1.0.pptx` |
+| Slide deck (346 slides) | `courseware/Full Stack React with Vibe Coding-v2.0.pptx` |
 | Lesson Plan | `courseware/LP-Full Stack React with Vibe Coding.docx` |
 | Learner Guide | `courseware/LG-Full Stack React with Vibe Coding.docx` |
+
+The deck now carries a JavaScript prerequisites section, an explained slide for every concept
+(bullets + a real code snippet + a plain-English analogy + the one thing to remember), and ten
+visual explainers.
 
 All three are generated from one source of truth — `courseware/build/course_data.py`
 plus `data_domain1..6.py` — so the deck, the Lesson Plan, the Learner Guide and the

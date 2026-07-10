@@ -34,3 +34,9 @@ __pycache__/
 *.log
 .vscode/
 .idea/
+
+# Third-party reference curriculum (source material, not a course deliverable)
+/reference/
+
+# Office lock files
+~$*

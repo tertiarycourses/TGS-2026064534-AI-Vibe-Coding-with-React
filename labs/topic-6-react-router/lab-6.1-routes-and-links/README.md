@@ -160,6 +160,26 @@ can return a `style` object (as this lab does) or a class name
 (`className={({ isActive }) => (isActive ? 'active' : undefined)}`). Either way,
 the current page's tab highlights itself with zero manual bookkeeping.
 
+**One more route earns its place: the catch-all.** `<Routes>` renders the *first* `<Route>` whose
+`path` matches, so a route with `path="*"` — the wildcard that matches anything — placed **last**
+becomes your in-app 404 page:
+
+```jsx
+<Route path="/" element={<RootLayout />}>
+  <Route index element={<HomePage />} />
+  <Route path="courses" element={<CoursesPage />} />
+  <Route path="about" element={<AboutPage />} />
+  <Route path="*" element={<NotFound />} />   {/* matches every unmatched path */}
+</Route>
+```
+
+Order matters precisely because matching stops at the first hit: put `path="*"` at the top and it
+would swallow `/courses` and `/about` too, so it has to sit at the bottom. This is a *client-side*
+404 — React Router showing a friendly "page not found" for a URL your app simply doesn't define. Do
+not confuse it with the *server-side* deep-link 404 in the next paragraph: that one is the static
+host refusing to serve `/courses` as a file at all, and it is fixed by the host rewrite, not by this
+route. You will add a real `NotFound` page in Lab 6.2.
+
 **Callback to Labs 2.2 / 2.3:** remember the `vercel.json` rewrite (and the
 404-fallback for GitHub Pages) you configured back then? This is *why*. On a
 static host, requesting `/courses` directly asks the server for a file that does
@@ -196,3 +216,4 @@ deep link 404s.** You will confirm this on the deployed app in Lab 6.4.
 | Full-page reload / white flash on link click | An internal link is still an `<a href>`. | Replace it with `<Link to>` / `<NavLink to>`. |
 | Home page doesn't render at `/` | Missing `index` on the child route. | Use `<Route index element={<HomePage/>} />`, not `path="/"`. |
 | Active styling never turns on | Passed a plain object/string to `style`/`className` instead of a function. | Use the render-prop form: `style={({ isActive }) => ...}`. |
+| A custom 404 page never shows, or it hides real pages | `<Route path="*">` is missing, or placed above the other routes so it matches first. | Add it **last** inside `<Routes>` so it only matches unmatched paths. |

@@ -21,6 +21,13 @@ extract the whole thing into a reusable `useFetch` hook.
 | `AbortController` | Cancels an in-flight request in the effect **cleanup**, killing race conditions. |
 | Custom hook (`useFetch`) | Extracting the loading/error/data machinery so every fetch reuses it (Lab 4.5). |
 
+> **🔬 See it isolated —** [Crypto Dash](../../../projects/crypto-dash/) is a single live-data
+> screen and nothing else: loading skeletons, an error panel with **Retry**, an empty state, the
+> `response.ok` check, `AbortController`, and a `useFetch` hook — every idea in this lab with no
+> catalogue around it. It calls the public CoinGecko API (no key needed). Throttle your network to
+> see the skeletons, then break the URL to see the error branch:
+> `cd projects/crypto-dash && npm install && npm run dev`
+
 ## Before you start
 
 You should have the Topic 4 app running (`npm run dev` inside `skillforge/`).
@@ -189,6 +196,29 @@ Promise, never a function, so React can't use it for cleanup — and you'd lose 
 ability to cancel. The fix is mechanical: keep the effect callback synchronous
 and put the `await` code in an inner `async function run() { … }` that you call.
 
+**The two shapes, and where `loading` belongs.** Pattern 1 — an inner `async` function — reads
+top-to-bottom and is what `useFetch` uses. Pattern 2 is a promise chain, worth recognising because a
+lot of AI-generated code emits it:
+
+```jsx
+useEffect(() => {
+  fetch(url)
+    .then((res) => {
+      if (!res.ok) throw new Error(`Request failed: ${res.status}`)
+      return res.json()
+    })
+    .then(setData)
+    .catch(setError)
+    .finally(() => setLoading(false))   // runs on BOTH success and failure
+}, [url])
+```
+
+Whichever shape you use, the `finally` is the detail worth stealing. Clearing `loading` belongs
+there — or in a `finally { }` block with `async/await` — because it must run whether the request
+succeeded *or* threw. The common AI bug is calling `setLoading(false)` only inside the `try` (or the
+success `.then`): then a failed request leaves the spinner turning forever, hidden underneath the
+error. One `finally`, and loading always ends, on every path.
+
 **Three states, always.** The mental trap is thinking of a fetch as "get the
 data". In reality there is a window where you have *no* data yet (loading) and a
 branch where you'll *never* get it (error). A robust component renders something
@@ -237,3 +267,4 @@ a side effect you start, you must be able to stop.
 | A 404 shows blank content, no error | You skipped the `res.ok` check, so the error branch never fired. | Add `if (!res.ok) throw new Error(...)` before `res.json()`. |
 | Console: `The user aborted a request` shown as an error | You treated `AbortError` as a real failure. | In the `catch`, ignore it: `if (err.name !== 'AbortError') setError(err)`. |
 | Requests fire forever / app freezes | Missing dependency array, so the effect runs every render. | Add `[]` (or `[url]`) as the second argument to `useEffect`. |
+| The spinner never disappears after an error | `setLoading(false)` runs only on success (inside `try` / the success `.then`). | Clear loading in a `finally` block / `.finally()` so it runs on failure too. |

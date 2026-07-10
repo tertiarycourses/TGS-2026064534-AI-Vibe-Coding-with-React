@@ -22,6 +22,14 @@ into the cart by themselves and `App` stops passing cart props around entirely.
 | Reducer purity | A reducer must not mutate or cause side effects — same inputs, same new state. |
 | `useMemo` on provider value | Memoise the value object so consumers don't re-render needlessly. |
 
+> **🔬 See it isolated —** two apps show the two halves of this lab on their own.
+> [ShopKart](../../../projects/shopping-cart/) is built to make **prop drilling** visible first —
+> follow `addToCart` down through `ProductList` → `ProductCard` → `AddToCartButton`, where two of the
+> three components only pass it along — then watch `useCart()` delete the whole chain.
+> [TaskFlow](../../../projects/kanban-gantt/) drives its board through a single **`useReducer`** with
+> named actions, the pattern from Step 2. Run either and trace one value end to end:
+> `cd projects/shopping-cart && npm install && npm run dev`
+
 ## Before you start
 
 You need your finished Lab 4.3 app. This lab adds a `context/` folder and rewires
@@ -186,7 +194,12 @@ dependency (the current theme, the cart API) to the components that need it,
 without those components having to receive it hand-to-hand. Reach for it for a
 small number of genuinely app-wide concerns — theme, current user, cart. Do *not*
 sweep every piece of state into Context; `search` and `category` are local to
-`App` and belong in `useState` right there.
+`App` and belong in `useState` right there. There is a performance reason on top of the tidiness one:
+**every** component reading a context re-renders whenever that context's value changes. Put a
+fast-changing value on a context — the live contents of a text input, a mouse position, an animation
+frame — and you force *every* consumer to re-render on every keystroke or frame, however little of
+the value they actually use. Keep high-frequency values in local state next to where they are used,
+and reserve context for things that change occasionally: the theme, the signed-in user, the cart.
 
 Two patterns make Context pleasant to use. The first is the **custom-hook guard**.
 Instead of exporting the raw context and having every component call

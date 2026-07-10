@@ -1,6 +1,6 @@
 # Build Full Stack React Web App with Vibe Coding — Learner Guide
 
-**WSQ Course Code:** TGS-2020505042  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v1.0 · 10 July 2026**
+**WSQ Course Code:** TGS-2020505042  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v2.0 · 11 July 2026**
 
 ## Contents
 
@@ -8,24 +8,47 @@
 - [The Vibe Coding Loop](#the-vibe-coding-loop)
 - [Course Learning Outcomes](#course-learning-outcomes)
 - [Before You Start — Environment Setup](#before-you-start--environment-setup)
+- [The JavaScript You Need for React](#the-javascript-you-need-for-react)
+  - [Arrow functions](#arrow-functions)
+  - [Template literals, ?. and ??](#template-literals--and-)
+  - [Destructuring, rest and spread](#destructuring-rest-and-spread)
+  - [Array methods: map and filter](#array-methods-map-and-filter)
+  - [Ternary and && rendering](#ternary-and--rendering)
+  - [Promises and async / await](#promises-and-async--await)
 - [Topic 01 — Build a React Web App Using Vibe Coding](#topic-01--build-a-react-web-app-using-vibe-coding)
   - [Key Concepts — Topic 01](#key-concepts--topic-01)
+  - [Concepts Explained — Topic 01](#concepts-explained--topic-01)
+  - [Deep Dive — What vibe coding actually is](#deep-dive--what-vibe-coding-actually-is)
+  - [Deep Dive — Why JSX is not HTML](#deep-dive--why-jsx-is-not-html)
+  - [Deep Dive — Components and props: functions and their arguments](#deep-dive--components-and-props-functions-and-their-arguments)
   - [Lab 1.1 — Set Up Your Vibe Coding Workspace](#lab-11--set-up-your-vibe-coding-workspace)
   - [Lab 1.2 — Your First Vibe-Coded Component](#lab-12--your-first-vibe-coded-component)
   - [Lab 1.3 — Vibe-Code the SkillForge Landing Page](#lab-13--vibe-code-the-skillforge-landing-page)
 - [Topic 02 — Deploy Your React Web App to the Cloud](#topic-02--deploy-your-react-web-app-to-the-cloud)
   - [Key Concepts — Topic 02](#key-concepts--topic-02)
+  - [Concepts Explained — Topic 02](#concepts-explained--topic-02)
+  - [Deep Dive — Git is the vibe coder's safety net](#deep-dive--git-is-the-vibe-coders-safety-net)
+  - [Deep Dive — From build to deployment, and the secrets rule](#deep-dive--from-build-to-deployment-and-the-secrets-rule)
+  - [Deep Dive — Why refreshing a route can 404](#deep-dive--why-refreshing-a-route-can-404)
   - [Lab 2.1 — Version Control with Git and GitHub](#lab-21--version-control-with-git-and-github)
   - [Lab 2.2 — Deploy Your App to Vercel](#lab-22--deploy-your-app-to-vercel)
   - [Lab 2.3 — Deploy to GitHub Pages with GitHub Actions](#lab-23--deploy-to-github-pages-with-github-actions)
 - [Topic 03 — Improving Your App by Learning Core React Concepts](#topic-03--improving-your-app-by-learning-core-react-concepts)
   - [Key Concepts — Topic 03](#key-concepts--topic-03)
+  - [Concepts Explained — Topic 03](#concepts-explained--topic-03)
+  - [Deep Dive — The Virtual DOM and declarative UI](#deep-dive--the-virtual-dom-and-declarative-ui)
+  - [Deep Dive — Keys are identity, and why key={index} bites](#deep-dive--keys-are-identity-and-why-keyindex-bites)
+  - [Deep Dive — Composition, events and controlled inputs](#deep-dive--composition-events-and-controlled-inputs)
   - [Lab 3.1 — JSX and the Virtual DOM](#lab-31--jsx-and-the-virtual-dom)
   - [Lab 3.2 — Components and Props](#lab-32--components-and-props)
   - [Lab 3.3 — Lists, Keys and Conditional Rendering](#lab-33--lists-keys-and-conditional-rendering)
   - [Lab 3.4 — Handling Events and Controlled Forms](#lab-34--handling-events-and-controlled-forms)
 - [Topic 04 — React Hooks (The Vibe Way)](#topic-04--react-hooks-the-vibe-way)
   - [Key Concepts — Topic 04](#key-concepts--topic-04)
+  - [Concepts Explained — Topic 04](#concepts-explained--topic-04)
+  - [Deep Dive — State is a snapshot, and updates are immutable](#deep-dive--state-is-a-snapshot-and-updates-are-immutable)
+  - [Deep Dive — useEffect: dependencies, cleanup and StrictMode](#deep-dive--useeffect-dependencies-cleanup-and-strictmode)
+  - [Deep Dive — useRef, Context and the shape of shared logic](#deep-dive--useref-context-and-the-shape-of-shared-logic)
   - [Lab 4.1 — useState — State, Snapshots and Immutability](#lab-41--usestate--state-snapshots-and-immutability)
   - [Lab 4.2 — useEffect — Side Effects and Cleanup](#lab-42--useeffect--side-effects-and-cleanup)
   - [Lab 4.3 — useRef — DOM Access and Values That Don't Re-render](#lab-43--useref--dom-access-and-values-that-dont-re-render)
@@ -33,17 +56,30 @@
   - [Lab 4.5 — Custom Hooks — Sharing Logic, Not State](#lab-45--custom-hooks--sharing-logic-not-state)
 - [Topic 05 — Integrating APIs and Data into Your React App](#topic-05--integrating-apis-and-data-into-your-react-app)
   - [Key Concepts — Topic 05](#key-concepts--topic-05)
+  - [Concepts Explained — Topic 05](#concepts-explained--topic-05)
+  - [Deep Dive — The three states of a fetch, and response.ok](#deep-dive--the-three-states-of-a-fetch-and-responseok)
+  - [Deep Dive — Fetching inside effects without leaks](#deep-dive--fetching-inside-effects-without-leaks)
+  - [Deep Dive — Neon: the Data API, GRANTs, RLS and the JWT](#deep-dive--neon-the-data-api-grants-rls-and-the-jwt)
   - [Lab 5.1 — Fetching Data from a Public REST API](#lab-51--fetching-data-from-a-public-rest-api)
   - [Lab 5.2 — Reading from a Neon Postgres Database](#lab-52--reading-from-a-neon-postgres-database)
   - [Lab 5.3 — Full CRUD Against Neon](#lab-53--full-crud-against-neon)
   - [Lab 5.4 — Authentication and Row Level Security with Neon Auth](#lab-54--authentication-and-row-level-security-with-neon-auth)
 - [Topic 06 — React Router for Real App Navigation](#topic-06--react-router-for-real-app-navigation)
   - [Key Concepts — Topic 06](#key-concepts--topic-06)
+  - [Concepts Explained — Topic 06](#concepts-explained--topic-06)
+  - [Deep Dive — Single-page apps and client-side routing](#deep-dive--single-page-apps-and-client-side-routing)
+  - [Deep Dive — Layouts, dynamic params and URL state](#deep-dive--layouts-dynamic-params-and-url-state)
+  - [Deep Dive — Protected routes, and why a client guard is not security](#deep-dive--protected-routes-and-why-a-client-guard-is-not-security)
   - [Lab 6.1 — Routes, Links and Layout Routes](#lab-61--routes-links-and-layout-routes)
   - [Lab 6.2 — Dynamic Routes, URL State and 404s](#lab-62--dynamic-routes-url-state-and-404s)
   - [Lab 6.3 — Protected Routes and Nested Dashboards](#lab-63--protected-routes-and-nested-dashboards)
   - [Lab 6.4 — Capstone — Assemble the Full-Stack App](#lab-64--capstone--assemble-the-full-stack-app)
   - [Lab 6.5 — Deploy the Full-Stack App to Vercel and Neon](#lab-65--deploy-the-full-stack-app-to-vercel-and-neon)
+- [The Illustration Projects](#the-illustration-projects)
+  - [QuickNotes — a note-taking app](#quicknotes--a-note-taking-app)
+  - [TaskFlow — Kanban board and Gantt chart](#taskflow--kanban-board-and-gantt-chart)
+  - [Crypto Dash — a live API dashboard](#crypto-dash--a-live-api-dashboard)
+  - [ShopKart — Context and useReducer](#shopkart--context-and-usereducer)
 - [Appendix A — The AI React Bug Checklist](#appendix-a--the-ai-react-bug-checklist)
 - [Appendix B — Troubleshooting](#appendix-b--troubleshooting)
 - [Appendix C — Glossary](#appendix-c--glossary)
@@ -124,6 +160,149 @@ The two VITE_NEON_* URLs are public endpoints and are safe to ship inside the br
 - Commit before you prompt. Inspect with `git diff`. Undo with `git restore .`
 
 
+## The JavaScript You Need for React
+
+Most of what feels confusing about React on day one is not React at all — it is modern JavaScript. Six pieces of the language account for almost every line of React you will read this week. Learn them once and React stops looking like magic.
+
+
+### Arrow functions
+
+Think of it like… An arrow function is the same recipe written in shorthand — fewer words, the identical dish.
+
+- An arrow function is a shorter way to write a function, and it is the form React code uses everywhere.
+- With one expression and no braces, the value is returned automatically — no return keyword needed.
+- Every component you write in this course is an arrow (or plain) function that returns JSX.
+- You will pass tiny arrows as event handlers and to map(), so read them fluently before Topic 3.
+- Wrap the body in braces when you need more than one line, and then you must write return yourself.
+
+```bash
+
+const add = (a, b) => a + b
+
+const double = (n) => n * 2
+const nums = [1, 2, 3].map(double)
+
+const CourseCard = ({ title }) => <h3>{title}</h3>
+
+```
+
+> **Note:** Arrow functions are React's default shape: (args) => result.
+
+
+### Template literals, ?. and ??
+
+Think of it like… A template literal is a fill-in-the-blanks form: fixed text printed once, values dropped into the gaps.
+
+- A template literal uses backticks and ${} to build a string from text plus live values.
+- Optional chaining (?.) returns undefined instead of crashing when a property in the chain is missing.
+- Nullish coalescing (??) supplies a fallback only for null or undefined, not for 0 or an empty string.
+- Prefer ?? over || for defaults, because || also replaces a valid 0 or empty string you meant to keep.
+- Together these three let you format and read API data safely, even when a field is absent.
+
+```bash
+
+const name = 'React'
+const label = `Course: ${name} ($${480})`
+
+const city = user?.address?.city ?? 'Unknown'
+const seats = course?.seats ?? 0
+
+```
+
+> **Note:** ?. avoids crashes on missing data; ?? fills only null/undefined.
+
+
+### Destructuring, rest and spread
+
+Think of it like… Destructuring is unpacking a grocery bag onto the counter, naming each item as it comes out.
+
+- Destructuring pulls named values straight out of an object or array into their own variables.
+- This is exactly how a component reads its props: function Card({ title, price }).
+- The rest operator (...rest) gathers the leftover items into a single new array or object.
+- The spread operator (...) copies an array or object into a new one — the basis of immutable updates.
+- You will see { ...course, price: 520 } constantly: 'a fresh copy of course, but with a new price'.
+
+```bash
+
+const { title, price } = course
+const [first, ...rest] = [1, 2, 3, 4]
+
+const updated = { ...course, price: 520 }
+const merged = [...cartA, ...cartB]
+
+```
+
+> **Note:** { } and [ ] unpack values; ... copies them into something new.
+
+
+### Array methods: map and filter
+
+Think of it like… map and filter are an assembly line: the original parts roll past untouched while a brand-new set comes off the end.
+
+- map() transforms every item in an array and returns a new array of the same length.
+- React renders lists by calling map() to turn data into an array of JSX elements.
+- filter() returns a new array containing only the items that pass a test — perfect for search boxes.
+- Both leave the original array untouched, which is exactly the immutability React depends on.
+- Chain them: filter first to narrow the list, then map to render what remains.
+
+```bash
+
+const titles = courses.map((c) => c.title)
+
+const cheap = courses
+  .filter((c) => c.price < 500)
+  .map((c) => c.title)
+
+```
+
+> **Note:** map to transform, filter to select — both return a fresh array.
+
+
+### Ternary and && rendering
+
+Think of it like… Short-circuit rendering is a bouncer: && only lets the element through once the condition at the door checks out.
+
+- A ternary (cond ? a : b) is an expression, so it can sit inside JSX where an if statement cannot.
+- Use a ternary to choose between two things to render: {isFull ? <Full/> : <Open/>}.
+- Use && to render something or nothing: {isMember && <Welcome/>} shows the element only when true.
+- Beware the 0 && trap: 0 is falsy but still rendered, so {seats && ...} prints a literal 0.
+- Guard with a real boolean instead — {seats > 0 && ...} — so a zero never leaks onto the screen.
+
+```bash
+
+const badge = seats > 0 ? 'Open' : 'Full'
+
+{isMember && <span>Welcome back</span>}
+{seats > 0 && <Badge count={seats} />}
+
+```
+
+> **Note:** ternary picks one of two; && shows one or nothing — gate on > 0.
+
+
+### Promises and async / await
+
+Think of it like… await is a waiter taking your order and returning later — your table (the rest of the app) is not frozen while the kitchen cooks.
+
+- A Promise represents a value that is not ready yet, such as a response from a server.
+- await pauses inside an async function until the Promise settles, then hands you the result.
+- This makes asynchronous code read top-to-bottom like ordinary steps instead of nested callbacks.
+- fetch returns a Promise, and reading its body with .json() returns another — so you await twice.
+- Wrap awaits in try/catch to handle failure, and you will structure every data fetch this way in Topic 5.
+
+```bash
+
+async function loadCourses() {
+  const res = await fetch('/api/courses')
+  const data = await res.json()
+  return data
+}
+
+```
+
+> **Note:** await unwraps a Promise so async data reads like normal steps.
+
+
 ## Topic 01 — Build a React Web App Using Vibe Coding
 
 Vite · JSX · Components · Props · The Prompt → Read → Correct loop
@@ -141,6 +320,244 @@ In this topic you scaffold the project, generate your first component, and vibe-
 - **Props flow one way** — Parent to child, and they are read-only. A child never writes to a prop.
 - **The entry point** — index.html holds <div id="root">; main.jsx calls createRoot(...).render(<App/>) to mount React into it.
 - **Never ship code you cannot read** — AI output that works is not the same as AI output that is correct. Audit it before you run it.
+
+
+### Concepts Explained — Topic 01
+
+**Vibe coding is a loop, not magic**
+
+Think of it like… Vibe coding is flying with autopilot on — you still watch the instruments and take the controls the moment something drifts.
+
+- The loop is Prompt, Generate, Read, Understand, Correct — the agent writes, you supply the judgement.
+- An AI agent produces working React in seconds, but 'working' and 'correct' are not the same thing.
+- The value you add is reading the output against a checklist and knowing the concept underneath it.
+- Every lab in this course repeats the same five steps so the habit becomes automatic.
+- By the end you should build fast and be able to say exactly why every line is there.
+
+```bash
+
+// The five-step loop, every lab:
+//   1 Prompt   2 Generate   3 Read
+//   4 Understand            5 Correct
+//
+// The agent writes. You supply the judgement.
+
+```
+
+> **Note:** Speed comes from the agent; correctness comes from you reading it.
+
+**A component is just a function**
+
+Think of it like… A component is a cookie cutter: define the shape once, stamp out as many identical cookies as you like.
+
+- A React component is a JavaScript function that returns JSX describing a piece of the UI.
+- Its name must start with a capital letter, or React treats it as a plain HTML tag.
+- You use a component by writing it like a tag: <CourseCard /> calls the function and renders its output.
+- Because it is a function, you reuse it by calling it many times, each with different props.
+- This course uses function components and hooks only — never class components.
+
+```bash
+
+function CourseCard() {
+  return <h3>React Fundamentals</h3>
+}
+
+<CourseCard />
+
+```
+
+> **Note:** Capitalised function in, JSX out — that is the whole idea.
+
+**JSX is a blueprint, not HTML**
+
+Think of it like… JSX is a blueprint, not the building — React reads it and constructs the real DOM from the instructions.
+
+- JSX looks like HTML but is not — a build tool compiles it to jsx() function calls that return objects.
+- Those objects describe what the UI should look like; React turns them into real DOM nodes for you.
+- Because it is really JavaScript, HTML's class becomes className and attributes become camelCase.
+- Understanding that JSX is code, not markup, explains every rule that follows in this topic.
+- You never call jsx() by hand — Vite compiles it — but knowing it is there demystifies the syntax.
+
+```bash
+
+const el = <h1 className='title'>Hi</h1>
+
+// compiles to roughly:
+jsx('h1', { className: 'title', children: 'Hi' })
+
+```
+
+> **Note:** JSX compiles to jsx() calls returning plain JS objects, not HTML.
+
+**One root element and Fragments**
+
+Think of it like… One root is a single moving box React hands back — not an armful of loose items; a Fragment is a box with no cardboard.
+
+- A component must return a single root element, because a function returns exactly one value.
+- Wrapping siblings in an extra <div> works but litters the page with meaningless containers.
+- A Fragment (<>...</>) groups siblings under one root while adding no node to the real DOM.
+- Reach for a Fragment whenever a wrapper div would only exist to satisfy this one-root rule.
+- Returning two adjacent tags with no wrapper is a syntax error the agent will sometimes produce.
+
+```bash
+
+return (
+  <>
+    <Header />
+    <Catalog />
+  </>
+)   // one root; <> adds no extra div
+
+```
+
+> **Note:** Return one root; use a Fragment to group without an extra div.
+
+**Curly braces embed expressions**
+
+Think of it like… Curly braces are a window cut into your markup — JavaScript shows through, but only values, never statements.
+
+- Inside JSX, {} drops the result of a JavaScript expression into the output.
+- An expression produces a value: a variable, a call, a ternary, a template literal all qualify.
+- A statement such as if, for or a variable declaration does not — it produces no value and errors.
+- This is why you use a ternary or && inside JSX rather than an if statement.
+- The braces run the code every render, so what you see always reflects the current data.
+
+```bash
+
+const name = 'SkillForge'
+
+<h1>Welcome to {name}</h1>      // expression: ok
+<h1>{price > 0 ? 'Paid' : 'Free'}</h1>   // ok
+<h1>{if (x) {}}</h1>            // statement: error
+
+```
+
+> **Note:** {} takes expressions (values), never statements like if or for.
+
+**Props are a component's arguments**
+
+Think of it like… Props are a recipe card handed to a component: it reads the ingredients and cooks, but never edits the card.
+
+- A prop is a value passed into a component, exactly as you pass an argument to a function.
+- You read props by destructuring them in the parameter list: function Card({ title, price }).
+- Give a default with = so a missing prop has a sensible value: ({ price = 0 }).
+- Props flow one way, parent to child, and they are read-only — a child must never reassign a prop.
+- String props use quotes; any other type uses braces: title='React' price={480}.
+
+```bash
+
+function CourseCard({ title, price = 0 }) {
+  return <h3>{title} — ${price}</h3>
+}
+
+<CourseCard title='React' price={480} />
+
+```
+
+> **Note:** Props are read-only arguments that flow down from parent to child.
+
+**The entry point: #root and main**
+
+Think of it like… index.html is an empty stage with one marked spot; main.jsx is the stagehand who mounts the whole React play onto it.
+
+- index.html is almost empty — its job is to provide one <div id='root'></div>.
+- main.jsx is the entry file: it imports App and mounts it into that root div.
+- createRoot(...).render(<App />) is the single call that hands the whole app over to React.
+- From there React owns everything inside #root and updates it as your state changes.
+- Knowing this chain explains where the app 'starts' when you read AI-scaffolded code.
+
+```bash
+
+// index.html
+<div id='root'></div>
+
+// main.jsx
+createRoot(document.getElementById('root'))
+  .render(<App />)
+
+```
+
+> **Note:** main.jsx mounts <App/> into the single #root div in index.html.
+
+**Never ship code you cannot read**
+
+Think of it like… AI code that runs is a contract you have not read — it may work today and cost you everything on the clause you skipped.
+
+- Code that compiles and renders can still hide bugs the agent has no way to notice.
+- Run every generated file past a short checklist before you trust it in your project.
+- Common landmines: key={index}, a useEffect with no cleanup, a fetch with no error branch.
+- Also check that no secret has been placed in a VITE_ variable, where it becomes public.
+- If you cannot explain why a line is there, you are not ready to ship it — that is the whole skill.
+
+```bash
+
+// Audit checklist before you run AI code:
+//   - key={index} on a list?
+//   - useEffect missing a cleanup return?
+//   - fetch with no error state?
+//   - a secret sitting in a VITE_ variable?
+
+```
+
+> **Note:** Audit generated code against a checklist before you trust it.
+
+
+### Deep Dive — What vibe coding actually is
+
+Vibe coding is a way of building software where you describe what you want in plain language and an AI coding agent writes the code. It is genuinely fast, and it is genuinely the direction the industry is moving. But the word 'vibe' hides a trap: it makes the process sound like you can switch your brain off and let the machine drive. You cannot. The right mental model is an aircraft on autopilot. The autopilot flies the plane and does the tedious work, but the pilot never stops watching the instruments, and the instant the aircraft drifts, the pilot takes the controls. In vibe coding you are the pilot, and the code is the aircraft.
+
+That is why this course frames every task as a five-step loop: Prompt, Generate, Read, Understand, Correct. You write a clear prompt. The agent generates code. Then comes the half the course actually teaches: you read the output line by line, you understand the React concept underneath each line, and you correct whatever is wrong before it ever runs in your project. The agent supplies speed; you supply judgement. Remove your judgement from the loop and you are not a fast developer, you are a fast producer of bugs you cannot explain.
+
+This matters because an AI agent will hand you code that runs but is subtly wrong far more often than code that obviously breaks. It will give you a list keyed by array index that corrupts on delete, an effect with no cleanup that leaks a timer, a fetch with no error branch that spins forever on a typo. None of these throw an error at you. Every one of them is a bug you can only catch by reading. The goal of Topic 1 is to make you someone who can build a React app in minutes and say exactly why every single line of it is there.
+
+- Prompt: describe the outcome you want, with enough context to be unambiguous.
+- Generate: let the agent produce the code.
+- Read: go through it line by line, not just glance at the result in the browser.
+- Understand: name the React concept behind each part.
+- Correct: fix the subtle bugs before the code enters your project.
+
+
+### Deep Dive — Why JSX is not HTML
+
+The single most useful thing you can internalise in Topic 1 is that JSX is not HTML — it is JavaScript wearing an HTML-shaped costume. When you write <h1 className='title'>Hi</h1>, a build tool (Vite, using Babel under the hood) compiles that into a plain JavaScript function call, roughly jsx('h1', { className: 'title', children: 'Hi' }). That call returns an ordinary JavaScript object describing what you want on screen. React reads a tree of those objects and builds the real DOM from it. You are not writing markup that the browser parses; you are writing a blueprint that React reads and constructs the building from.
+
+Once you see JSX as code, every rule that trips people up stops being arbitrary. You write className instead of class because class is a reserved word in JavaScript. Attributes are camelCase (onClick, htmlFor) because they are really object keys. You wrap expressions in curly braces because {} is the window through which live JavaScript values flow into the output — and only expressions, things that produce a value, fit through that window; an if statement or a for loop produces no value and so is a syntax error inside JSX. And a component must return a single root element because a function returns exactly one thing; when you do not want an extra wrapper div, a Fragment (<>...</>) groups the siblings under one root while adding nothing to the real DOM.
+
+This is also why component names must be capitalised. When React sees <courseCard /> it assumes a built-in HTML tag called courseCard; when it sees <CourseCard /> it knows to call your function. The capital letter is how the compiler tells your components apart from the browser's own elements. None of this is memorisation for its own sake — every rule falls straight out of the fact that JSX compiles to jsx() calls.
+
+- class becomes className because class is a reserved word in JavaScript.
+- {} embeds expressions (values) only — never statements like if or for.
+- One root element per return, because a function returns one value; use a Fragment to avoid an extra div.
+- Capitalised names distinguish your components from built-in HTML tags.
+
+```bash
+const el = <h1 className='title'>Hi</h1>
+
+// compiles to roughly:
+jsx('h1', { className: 'title', children: 'Hi' })
+```
+
+
+### Deep Dive — Components and props: functions and their arguments
+
+A React component is nothing more exotic than a JavaScript function that returns JSX. That is the entire definition. If you can write a function, you can write a component. The power comes from the fact that, like any function, a component can take inputs — and in React those inputs are called props. Think of a component as a cookie cutter: you define the shape once, then stamp out as many cookies as you like, and props are what let each cookie come out different. One <CourseCard /> definition renders a hundred different course cards, each fed different props.
+
+Props are best understood as a recipe card handed to a chef. The chef reads the card, cooks exactly what it says, and hands back the dish — but the chef never scribbles on the card. That is the one rule that matters most: props flow one way, from parent down to child, and they are read-only. A child component must never reassign a prop it was given. Data flows down. If a child needs to change something, the parent passes down a function for the child to call, but the value itself stays owned by whoever passed it. This one-way flow is what makes a React app predictable: you can always trace where a value came from by walking up the tree.
+
+In practice you read props by destructuring them straight out of the parameter list — function CourseCard({ title, price }) — which is exactly the array-and-object destructuring from the JavaScript refresher, now doing real work. You give a prop a default with an equals sign, ({ price = 0 }), so a missing prop degrades gracefully instead of rendering undefined. And you pass props at the call site like attributes: strings in quotes, everything else in braces, so title='React' price={480}. When you read AI-generated components, the first thing to check is that the props flowing in match the props being read out.
+
+- A component is a capitalised function that returns JSX.
+- Props are its arguments, read by destructuring: function Card({ title }).
+- Props are read-only and flow one way, parent to child.
+- Give defaults with =, and pass non-string props in braces: price={480}.
+
+```bash
+function CourseCard({ title, price = 0 }) {
+  return <h3>{title} — ${price}</h3>
+}
+
+<CourseCard title='React' price={480} />
+```
 
 
 ### Lab 1.1 — Set Up Your Vibe Coding Workspace
@@ -293,6 +710,199 @@ You will also meet the security rule that governs the rest of the course. Vite c
 - **VITE_ variables are public** — Anything prefixed VITE_ is baked into the browser bundle at build time. Change one and you must rebuild.
 - **Deploy on every push** — Vercel rebuilds from GitHub automatically and gives every branch its own preview URL.
 - **SPA deep links need a rewrite** — A static host looks for /courses on disk. Rewrite every path to /index.html or refreshing a route 404s.
+
+
+### Concepts Explained — Topic 02
+
+**Git is the vibe coder's safety net**
+
+Think of it like… Git is a video-game save point: commit before you prompt, and any bad edit is one 'load' away from undone.
+
+- Commit before you ask the agent to change anything, so you always have a clean point to return to.
+- git diff shows exactly which lines the agent touched, line by line, before you accept them.
+- git restore . throws away the working changes and puts you back at your last commit.
+- Small, frequent commits make it obvious which prompt introduced which change.
+- Without this habit, one confident-but-wrong AI edit can quietly break code you cannot recover.
+
+```bash
+
+git add -A && git commit -m 'before AI edit'
+
+# prompt the agent, then review:
+git diff              # what did it change?
+git restore .         # undo if it went wrong
+
+```
+
+> **Note:** Commit before you prompt; diff to review; restore to undo.
+
+**React compiles to static files**
+
+Think of it like… npm run build is packing for a trip — your sprawling workshop becomes one sealed suitcase of plain files any host can carry.
+
+- npm run build bundles your source into a dist/ folder of plain HTML, CSS and JavaScript.
+- Those files are static: no Node server runs them, so any file host on earth can serve them.
+- The browser downloads that bundle once, then React runs entirely on the user's machine.
+- npm run preview serves the built dist/ locally so you can test the real production output.
+- This is why deploying a React app is just uploading a folder of files, not running a backend.
+
+```bash
+
+npm run build     # -> dist/ (html, css, js)
+npm run preview   # serve dist/ locally to test
+
+```
+
+> **Note:** A React build is a folder of static files any host can serve.
+
+**Never commit secrets**
+
+Think of it like… A secret in Git history is a postcard, not a letter — once written on the back, everyone down the line can read it forever.
+
+- A .gitignore lists paths Git must never track, keeping junk and secrets out of your history.
+- Always ignore node_modules (huge, reinstallable), dist (rebuildable), and .env.local (secret).
+- A credential committed even once lives in the history forever, even after you delete the line.
+- If a secret is ever pushed, treat it as leaked: rotate it immediately, do not just remove it.
+- The agent will sometimes hard-code a key into a file — catch it in git diff before you commit.
+
+```bash
+
+# .gitignore
+node_modules
+dist
+.env.local
+
+```
+
+> **Note:** node_modules, dist and .env.local never belong in Git history.
+
+**VITE_ variables are public**
+
+Think of it like… A VITE_ variable is printed on the flyer, not whispered — baked into the bundle for anyone to read.
+
+- Vite exposes only variables prefixed VITE_ to your browser code, via import.meta.env.
+- That value is baked into the bundle at build time, so it is fully visible to anyone who looks.
+- Therefore a VITE_ variable may hold a public URL or key, but never a password or secret.
+- Change a VITE_ value and you must rebuild and redeploy — the old value is frozen in the last bundle.
+- Variables without the prefix stay server-side and are never shipped to the browser.
+
+```bash
+
+# .env.local
+VITE_API_URL=https://api.example.com
+
+// in code:
+const url = import.meta.env.VITE_API_URL
+
+```
+
+> **Note:** VITE_ vars are public and baked in at build time — no secrets.
+
+**Deploy on every push**
+
+Think of it like… Connecting Vercel to GitHub is a standing order to a baker — every push, a fresh loaf is baked and set out, no phone call needed.
+
+- Connect your GitHub repo to Vercel once, and every push to main triggers a fresh build and deploy.
+- This is continuous deployment: your live site always reflects the latest committed code.
+- Every branch and pull request gets its own preview URL, so you can test before merging.
+- You set VITE_ variables in the Vercel dashboard, not in the committed .env.local.
+- GitHub Pages via a GitHub Actions workflow is the free alternative shown as a backup.
+
+```bash
+
+git push origin main
+# Vercel rebuilds automatically and deploys.
+# Every branch gets its own preview URL.
+
+```
+
+> **Note:** Push to GitHub and Vercel rebuilds and deploys automatically.
+
+**SPA deep links need a rewrite**
+
+Think of it like… A static host is a receptionist with a filing cabinet — ask for /courses, find no such file, and you must be told to always hand back index.html.
+
+- A single-page app has only one real file, index.html; the router fakes the other paths in the browser.
+- Type /courses directly or refresh, and the static host looks for that file on disk and 404s.
+- The fix is a rewrite rule: send every path to /index.html and let React Router match it.
+- On Vercel this is a vercel.json rewrite; other hosts have an equivalent single-line setting.
+- Forget this and the app works when clicking links but breaks the instant a user refreshes a route.
+
+```bash
+
+// vercel.json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+
+```
+
+> **Note:** Rewrite every path to /index.html or refreshing a route 404s.
+
+
+### Deep Dive — Git is the vibe coder's safety net
+
+Version control matters for every developer, but for a vibe coder it is not optional — it is the safety net without which the whole approach is reckless. When you let an AI agent edit your code, you are handing the keys to something confident, fast, and occasionally very wrong. Git is the save point that lets you undo any move it makes. The discipline is simple: commit your working code before you prompt the agent to change anything. That commit is a clean state you can always return to, no matter how tangled the next few minutes get.
+
+After the agent has worked, git diff is your review tool. It shows you, line by line, exactly what changed — which is precisely the 'Read' step of the loop made concrete. You are not trusting the agent's summary of what it did; you are looking at the actual edits. If you like them, you commit. If the agent has gone off the rails, git restore . throws the changes away and drops you back at your last commit as if the detour never happened. Small, frequent commits make this even more powerful, because each one isolates the effect of a single prompt, so when something breaks you know exactly which instruction caused it.
+
+- Commit before every prompt so you always have a clean point to return to.
+- git diff is the 'Read' step made concrete — the actual line-by-line changes.
+- git restore . discards the working changes and returns you to the last commit.
+- Small, frequent commits isolate which prompt caused which change.
+
+```bash
+git add -A && git commit -m 'before AI edit'
+
+# prompt the agent, then review:
+git diff              # what changed?
+git restore .         # undo if wrong
+```
+
+
+### Deep Dive — From build to deployment, and the secrets rule
+
+A React app in development runs through Vite's dev server, but that is not what you ship. When you run npm run build, Vite bundles and minifies everything into a dist/ folder containing nothing but plain HTML, CSS and JavaScript. Those files are static — no Node process runs them — which is why deploying a React app is really just uploading a folder of files that any host on earth can serve. The browser downloads that bundle once and then React runs entirely on the user's machine. Connect your GitHub repository to Vercel and this becomes automatic: every push to your main branch triggers a fresh build and deploy, and every branch gets its own preview URL so you can test a change before it goes live. This is continuous deployment, and it means your live site always reflects your latest committed code.
+
+Two rules keep this safe, and both are about secrets. First, some things must never enter Git at all: node_modules (enormous and reinstallable), dist (rebuildable), and above all .env.local (your secrets). A .gitignore file lists these so Git never tracks them. A credential committed even once lives in the history permanently, so a leak means rotating the key, not just deleting the line. Second, understand what 'public' means for environment variables. Vite only exposes variables prefixed VITE_ to your browser code, and it bakes their values straight into the bundle at build time. That means a VITE_ variable is completely visible to anyone who opens dev tools — it is printed on the flyer, not whispered. So a VITE_ variable may hold a public URL, but never a password. Change one and you must rebuild, because the old value is frozen in the last bundle. This exact distinction returns with force in Topic 5, where the Neon Data API URLs are safe to ship but DATABASE_URL must never be.
+
+- npm run build produces a static dist/ folder any host can serve.
+- Vercel rebuilds and redeploys on every push; each branch gets a preview URL.
+- Never commit node_modules, dist or .env.local — a leaked secret is permanent.
+- VITE_ variables are baked into the browser bundle, so they must never hold secrets.
+
+```bash
+# .gitignore
+node_modules
+dist
+.env.local
+
+# .env.local
+VITE_API_URL=https://api.example.com   # public
+```
+
+
+### Deep Dive — Why refreshing a route can 404
+
+This is the single most common deployment surprise, and it catches almost everyone once. Your single-page app has exactly one real HTML file: index.html. When a user clicks a <Link> to /courses, no new file is fetched — React Router simply swaps the view in the browser and rewrites the URL. It all works beautifully. Then the user bookmarks /courses, or just presses refresh, and the app 404s. Why? Because a refresh asks the server directly for /courses, and a static host is a receptionist with a filing cabinet: it looks for a file literally named courses, finds nothing, and returns 'not found'.
+
+The fix is a rewrite rule that tells the host to hand back /index.html for every path it does not recognise as a real file. Once index.html loads, React Router reads the URL and renders the right component, exactly as if you had navigated there in-app. On Vercel this is a couple of lines in vercel.json; other static hosts have an equivalent single setting. The tell-tale symptom is an app that works perfectly while you click around but breaks the instant anyone refreshes on a route other than the home page — so test a refresh on a deep link before you call a deployment done.
+
+- An SPA has one real file; the router fakes the other paths in the browser.
+- A refresh asks the server for the real path, which does not exist on disk.
+- Rewrite every unmatched path to /index.html so React Router can take over.
+- Always test a refresh on a deep link before declaring a deploy finished.
+
+```bash
+// vercel.json
+{
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
+```
 
 
 ### Lab 2.1 — Version Control with Git and GitHub
@@ -495,6 +1105,274 @@ The central insight is that React is declarative. You never tell the browser how
 - **key is identity, not decoration** — It tells React which row is which across renders. key={index} corrupts state on reorder or delete.
 - **The 0 && footgun** — 0 is falsy but not false, so {seats && <Badge/>} renders a literal 0. Write seats > 0 && ...
 - **Derived state must not be stored** — If a value can be computed from existing state during render, compute it. Do not mirror it into useState.
+
+
+### Concepts Explained — Topic 03
+
+**The Virtual DOM and reconciliation**
+
+Think of it like… The Virtual DOM is an architect's blueprint — React compares the new drawing to the old before knocking down a single real wall.
+
+- The real DOM is slow to change, so React keeps a lightweight JavaScript copy called the Virtual DOM.
+- On each render React builds a new virtual tree describing what the UI should be for the current state.
+- Reconciliation is the diff: React compares the new tree to the previous one to find what changed.
+- It then patches only those differences into the real DOM, leaving everything else untouched.
+- You never touch the DOM by hand — you change state, and React works out the minimal update.
+
+```bash
+
+// You describe the UI for this state:
+<p>Cart: {items.length} items</p>
+
+// React diffs new tree vs old and patches
+// only the number that actually changed.
+
+```
+
+> **Note:** React diffs a virtual tree and patches only what changed.
+
+**Declarative beats imperative**
+
+Think of it like… Declarative code is ordering a dish, not reciting the recipe — you state the result you want and let React cook.
+
+- Imperative code lists the steps: find the element, set its text, toggle a class, and so on.
+- Declarative code describes the end result for the current state and lets React reach it.
+- In React you never write 'update this node' — you write what the UI is, as a function of state.
+- This means the UI can never drift out of sync with your data the way manual DOM edits do.
+- Change the state, and the correct UI follows automatically; that is React's core promise.
+
+```bash
+
+// Imperative (vanilla): you do each step
+el.textContent = count
+
+// Declarative (React): you state the result
+<span>{count}</span>
+
+```
+
+> **Note:** Describe the UI for the current state; React figures out the how.
+
+**State vs props**
+
+Think of it like… Props are the mail a component receives; state is the note it keeps on its own desk — one comes from outside, one it writes itself.
+
+- Props are passed in from the parent and are read-only — the component cannot change them.
+- State is owned by the component itself and can change over time in response to events.
+- Changing state triggers a re-render; receiving new props from a parent also triggers a re-render.
+- Ask 'does this component own this value, or is it given?' to decide between state and props.
+- A common pattern: a parent holds state and passes it down to children as props.
+
+```bash
+
+function Badge({ label }) {        // label: a prop
+  const [hover, setHover] = useState(false) // state
+  return <span>{label}</span>
+}
+
+```
+
+> **Note:** Props come from outside and are read-only; state is owned and mutable.
+
+**Composition and the children prop**
+
+Think of it like… The children prop is a picture frame — it does not care what photo you slide in, it just wraps whatever you hand it.
+
+- Composition means building complex UI by nesting simple components inside one another.
+- The special children prop holds whatever JSX you place between a component's opening and closing tags.
+- This lets a Card, Modal or Layout wrap arbitrary content without knowing what it is.
+- Favour composition over piling endless configuration props onto one component.
+- It keeps components generic and reusable — the wrapper handles chrome, the content stays flexible.
+
+```bash
+
+function Card({ children }) {
+  return <div className='card'>{children}</div>
+}
+
+<Card><h3>React</h3><p>$480</p></Card>
+
+```
+
+> **Note:** children lets a component wrap any content instead of endless props.
+
+**Rendering lists with map()**
+
+Think of it like… map is a name-tag printer: feed it a list of students and it hands back one printed tag per person, in order.
+
+- You render a list by calling map() to turn an array of data into an array of JSX elements.
+- React accepts an array of elements directly inside JSX and renders them in order.
+- Keep the mapping function small — usually one component per item, fed by props.
+- Because map() returns a new array, your source data is never mutated in the process.
+- Every element in the returned list needs a key, which the next slide explains.
+
+```bash
+
+{courses.map((c) => (
+  <CourseCard
+    key={c.id}
+    title={c.title}
+    price={c.price}
+  />
+))}
+
+```
+
+> **Note:** map() turns a data array into an array of elements React renders.
+
+**key is identity, not decoration**
+
+Think of it like… A key is a student's name tag, not their seat number — reshuffle the room and React still knows exactly who is who.
+
+- A key is a stable id React uses to track which item is which across renders.
+- It lets React move, keep or remove the right rows instead of rebuilding the whole list.
+- Use a stable id from your data (c.id), never the array index, as the key.
+- key={index} looks fine until you reorder, insert or delete — then state attaches to the wrong row.
+- This is one of the single most common bugs in AI-generated list code, so always check it.
+
+```bash
+
+{items.map((it) => (
+  <li key={it.id}>{it.name}</li>   // stable id
+))}
+
+// key={index} corrupts state on reorder/delete
+
+```
+
+> **Note:** Key each row by a stable id; key={index} corrupts state on change.
+
+**Conditional rendering and 0 &&**
+
+Think of it like… 0 && is a trapdoor — zero is falsy but not nothing, so React renders a bare 0 unless you gate on seats > 0.
+
+- Use a ternary in JSX to choose between two elements based on a condition.
+- Use && to render an element only when a condition is true, and nothing otherwise.
+- The footgun: {seats && <Badge/>} renders a literal 0 on screen when seats is 0, because 0 is falsy.
+- Fix it by making the left side a real boolean: {seats > 0 && <Badge/>}.
+- This is subtle and the agent produces it often, so scan every && for a number on its left.
+
+```bash
+
+{seats === 0
+  ? <Badge>Full</Badge>
+  : <Badge>Open</Badge>}
+
+{seats > 0 && <span>{seats} left</span>}
+// {seats && ...} prints a literal 0 when 0
+
+```
+
+> **Note:** Gate && on a real boolean (seats > 0), never a bare number.
+
+**Synthetic events**
+
+Think of it like… A synthetic event is a universal remote — React wraps every browser's quirks in one consistent set of buttons.
+
+- You attach handlers with camelCase props like onClick and onChange, passing a function.
+- Pass the function, do not call it: onClick={handleClick}, not onClick={handleClick()}.
+- React hands your handler a synthetic event, a cross-browser wrapper over the native event.
+- Read the input's current value from e.target.value inside the handler.
+- Call e.preventDefault() to stop a form's default full-page reload on submit.
+
+```bash
+
+function Search() {
+  const onChange = (e) =>
+    console.log(e.target.value)
+
+  return <input onChange={onChange} />
+}
+
+```
+
+> **Note:** Pass a function to onClick/onChange; read e.target.value inside it.
+
+**Controlled inputs**
+
+Think of it like… A controlled input is a puppet on React's strings — state moves the field, and every keystroke reports back to pull the string.
+
+- In a controlled input, React state is the single source of truth for the field's value.
+- You bind value={state} and update it in onChange, so state and the input never disagree.
+- This unlocks live validation, formatting and disabling a submit button as the user types.
+- A value with no onChange makes the field read-only — React warns you in the console.
+- For many fields, hold one state object and update it by key rather than one state per input.
+
+```bash
+
+const [title, setTitle] = useState('')
+
+<input
+  value={title}
+  onChange={(e) => setTitle(e.target.value)}
+/>
+
+```
+
+> **Note:** Bind value to state and update it in onChange — React owns the field.
+
+
+### Deep Dive — The Virtual DOM and declarative UI
+
+Changing the real browser DOM is comparatively slow, and doing it by hand — find this node, set its text, toggle that class — is exactly where traditional web code becomes a tangle of bugs, because the DOM and your data drift out of sync. React's answer is the Virtual DOM: a lightweight JavaScript copy of the UI tree. Every time your state changes, React builds a brand new virtual tree describing what the UI should be right now. Then it does something clever called reconciliation: it compares that new tree against the previous one, works out the minimal set of differences, and patches only those into the real DOM. Think of an architect comparing a new blueprint against the old one before knocking down a single real wall — nothing physical changes until the cheap paper comparison has found exactly what needs to move.
+
+This is what makes React declarative, and the distinction is the heart of the whole library. Imperative code is a list of steps to mutate the page. Declarative code describes the end result for the current state and lets React figure out how to get there. You never write 'update this text node'; you write 'the UI is this, given this state', and when the state changes the correct UI simply follows. It is the difference between reciting a recipe and ordering the finished dish. Because the UI is always computed fresh from state, it can never silently fall out of step with your data the way hand-written DOM manipulation does. Your whole job becomes: keep the state correct, and describe the UI as a function of it.
+
+- The Virtual DOM is a fast JavaScript copy React diffs before touching the real DOM.
+- Reconciliation finds the minimal changes and patches only those.
+- Declarative means you describe the UI for the current state, not the steps to mutate it.
+- Keep state correct and the correct UI follows automatically.
+
+```bash
+// Imperative (vanilla): you do each step
+el.textContent = count
+
+// Declarative (React): you state the result
+<span>{count}</span>
+```
+
+
+### Deep Dive — Keys are identity, and why key={index} bites
+
+When you render a list, you map an array of data into an array of JSX elements, and React asks you to give each element a key. It is tempting to treat the key as a formality and reach for the array index, and the agent will often do exactly that. This works right up until the list changes order, and then it produces one of the most confusing bugs in React. The reason is what a key actually means. A key is not a position — it is an identity. It is the name tag a student wears, not the seat they happen to be sitting in. Across renders, React uses keys to answer the question 'is this the same item as before, or a different one?' so it can move, keep, or remove the right rows rather than rebuilding the whole list.
+
+Now picture a list of three items keyed by index 0, 1, 2, where each row holds some internal state — a checkbox, or the text in an input. Delete the first item. The item that was at index 1 shifts up to index 0, so React sees 'key 0 still exists' and keeps the state that belonged to the deleted row, attaching it to the wrong item. The visible symptom is checkboxes and inputs that jump to the wrong rows on delete or reorder. The fix is to key by something stable and unique from your data — a database id — so the name tag travels with the item no matter where it moves. Whenever you review AI-generated list code, checking the key is one of the highest-value things you can do, because this bug renders perfectly and only surfaces on interaction.
+
+- A key is a stable identity, not a position — a name tag, not a seat number.
+- React uses keys to move, keep or remove the right rows across renders.
+- key={index} attaches state to the wrong item when the list reorders or shrinks.
+- Key by a stable id from your data; auditing keys is high-value on AI code.
+
+```bash
+{courses.map((c) => (
+  <CourseCard key={c.id} title={c.title} />
+))}
+
+// key={index} corrupts state on reorder/delete
+```
+
+
+### Deep Dive — Composition, events and controlled inputs
+
+React builds complex interfaces by composing simple components, and the mechanism that makes this elegant is the children prop. Whatever JSX you place between a component's opening and closing tags arrives inside that component as props.children. This lets a Card, a Modal or a Layout act as a picture frame that does not care what photo you slide into it — it just wraps whatever content it is given. The lesson is to favour composition over configuration: rather than growing a component endless boolean props to cover every case, let it wrap arbitrary children and stay generic. A Card that renders {children} inside a styled div is reusable everywhere; a Card with twenty props for every possible layout is reusable nowhere.
+
+Interactivity comes from events. You attach handlers with camelCase props like onClick and onChange, and the critical detail is that you pass the function rather than call it: onClick={handleClick}, never onClick={handleClick()}, because the second runs it immediately during render. React hands your handler a synthetic event, a cross-browser wrapper that smooths over the differences between browsers — a universal remote over everyone's slightly different hardware. From it you read e.target.value to see what the user typed, and you call e.preventDefault() to stop a form doing its default full-page reload.
+
+Those two ideas combine in the controlled input, the standard way React handles forms. In a controlled input, React state is the single source of truth for the field: you bind value={state} and update that state in onChange. The input becomes a puppet on React's strings — state moves the field, and every keystroke reports back through onChange to pull the string. This is more setup than an uncontrolled field, but it is what unlocks live validation, input formatting, and disabling the submit button until the form is valid. If you set value without an onChange, React warns you that you have made a read-only field, because you have given it a source of truth but no way to update it.
+
+- children lets a component wrap arbitrary content — favour composition over configuration.
+- Pass a function to onClick/onChange; calling it (handler()) runs it during render.
+- Synthetic events give one consistent, cross-browser event object.
+- A controlled input binds value to state and updates it in onChange.
+
+```bash
+const [title, setTitle] = useState('')
+
+<input
+  value={title}
+  onChange={(e) => setTitle(e.target.value)}
+/>
+```
 
 
 ### Lab 3.1 — JSX and the Virtual DOM
@@ -743,6 +1621,268 @@ Two ideas cause almost every hook bug. First, state is a snapshot: within one re
 - **Every effect cleans up after itself** — Timers, subscriptions and listeners are torn down in the function useEffect returns. StrictMode double-invokes effects to expose the ones that don't.
 - **useRef is a box that survives renders** — Changing .current does not re-render. Use it for DOM access, focus, scroll and timer ids.
 - **Context is dependency injection** — It removes prop drilling. useReducer names the actions that change state. Custom hooks share logic, never state.
+
+
+### Concepts Explained — Topic 04
+
+**The Rules of Hooks**
+
+Think of it like… Hooks are called in roll-call order — React counts 'hook one, hook two' every render, so you must never skip or reorder a name.
+
+- Call hooks only at the top level of a component or hook — never in a loop, condition or nested function.
+- React identifies each hook purely by its call order, which must be identical on every render.
+- A hook inside an if runs some renders and not others, and the whole list of hooks shifts and breaks.
+- Only call hooks from React function components or from your own custom hooks.
+- The lint rules for hooks catch most violations — do not disable them to silence a warning.
+
+```bash
+
+function Card({ open }) {
+  const [n, setN] = useState(0)   // ok: top level
+  if (open) {
+    const [x] = useState(1)       // never: in an if
+  }
+}
+
+```
+
+> **Note:** Call hooks at the top level, in the same order, every render.
+
+**State is a snapshot**
+
+Think of it like… State is a photograph, not a live feed — count is frozen at the value it had when this render's photo was taken.
+
+- useState returns the current value and a setter: const [count, setCount] = useState(0).
+- Within one render the state value never changes — it is a snapshot captured at render time.
+- Calling setCount(count + 1) twice in a row adds only one, because both read the same stale count.
+- When the next value depends on the previous, use the updater form: setCount(c => c + 1).
+- Setting state schedules a re-render; it does not change the current variable mid-function.
+
+```bash
+
+setCount(count + 1)     // stale: +1 total
+setCount(count + 1)
+
+setCount((c) => c + 1)  // updater: +1
+setCount((c) => c + 1)  // updater: +2
+
+```
+
+> **Note:** State is fixed per render; use setX(prev => ...) for dependent updates.
+
+**Immutable updates**
+
+Think of it like… Mutating state is editing the original photo — React only re-renders when you hand it a brand-new print.
+
+- React decides to re-render by checking whether the state value is a new reference.
+- cart.push(item) mutates the same array, so the reference is unchanged and nothing re-renders.
+- Build a new value with spread instead: setCart([...cart, item]) creates a fresh array.
+- Update an object the same way: setCourse({ ...course, price: 520 }).
+- This is why the array and spread skills from the refresher matter on every state update.
+
+```bash
+
+cart.push(item)              // no re-render
+
+setCart([...cart, item])     // new array: renders
+setCourse({ ...course, price: 520 })
+
+```
+
+> **Note:** Never mutate state — build a new array or object with spread.
+
+**useEffect and the dependency array**
+
+Think of it like… The dependency array is a guest list — the effect only re-runs when a name on the list actually changes.
+
+- useEffect runs code after render for side effects: fetching, subscriptions, timers, the DOM.
+- Its second argument, the dependency array, decides when it re-runs.
+- An empty array [] runs the effect once after the first render, and never again.
+- Listing [id] re-runs the effect whenever id changes — for example, to refetch a new course.
+- Omit the array entirely and it runs after every render, which is almost never what you want.
+
+```bash
+
+useEffect(() => {
+  document.title = `Course ${id}`
+}, [id])   // re-runs only when id changes
+
+```
+
+> **Note:** [] runs once; [dep] re-runs when dep changes; no array runs always.
+
+**Effect cleanup and StrictMode**
+
+Think of it like… useEffect cleanup is turning the tap off as you leave the room — StrictMode runs in and out twice to catch a tap left running.
+
+- An effect that starts something ongoing must stop it, or you leak timers, listeners and subscriptions.
+- Return a cleanup function from the effect; React runs it before the next effect and on unmount.
+- clearInterval, removeEventListener and unsubscribe belong in that returned function.
+- In development, StrictMode mounts, unmounts and remounts once to expose effects with no cleanup.
+- So a double log in dev is not a bug — it is React helping you find a missing cleanup.
+
+```bash
+
+useEffect(() => {
+  const t = setInterval(tick, 1000)
+  return () => clearInterval(t)   // cleanup
+}, [])
+
+```
+
+> **Note:** Return a cleanup for anything ongoing; StrictMode double-runs to test it.
+
+**The derived-state anti-pattern**
+
+Think of it like… Storing derived state is photocopying a number already on the page — keep it, and the copy soon disagrees with the original.
+
+- If a value can be computed from existing state or props, compute it during render — do not store it.
+- Mirroring it into its own useState creates two sources of truth that drift apart.
+- A cart total, a filtered list, a full name from first and last are all derived, not stored.
+- Computing on render is cheap and always correct; a stored copy needs manual syncing you will forget.
+- The agent loves to add a useState for totals — delete it and compute the value inline instead.
+
+```bash
+
+// Anti-pattern:
+const [total, setTotal] = useState(0)
+
+// Do this — compute during render:
+const total = cart.reduce((s, i) => s + i.price, 0)
+
+```
+
+> **Note:** Compute derived values on render; never mirror them into useState.
+
+**useRef: a box that survives renders**
+
+Think of it like… A ref is a sticky note the renderer never reads — write to .current all you like and React will not repaint the screen.
+
+- useRef returns a mutable object whose .current value persists across renders.
+- Changing .current does not trigger a re-render — that is the whole point of it.
+- Use a ref for values that must survive renders but not drive the UI, like a timer or interval id.
+- Use it also to reach a real DOM node — for focus, scroll or measuring — via the ref prop.
+- In React 19 ref is a normal prop, so you pass it straight to your own components — no forwardRef.
+
+```bash
+
+const inputRef = useRef(null)
+
+useEffect(() => inputRef.current.focus(), [])
+
+<input ref={inputRef} />   // React 19: ref is a prop
+
+```
+
+> **Note:** A ref survives renders without causing one — for DOM nodes and stored ids.
+
+**useContext ends prop drilling**
+
+Think of it like… Context is a building's PA system — announce once and any floor hears it, instead of passing a note desk to desk down every level.
+
+- Prop drilling is threading a value through components that do not use it, just to reach a deep child.
+- Context lets you provide a value once high in the tree and read it anywhere below, skipping the middle.
+- Create a context, wrap a subtree in its Provider with a value, and read it with useContext.
+- It is dependency injection for React: shared state and functions without manual prop passing.
+- Do not use context for fast-changing values like keystrokes — every consumer re-renders on change.
+
+```bash
+
+const CartContext = createContext(null)
+
+<CartContext.Provider value={cart}>
+  <App />
+</CartContext.Provider>
+
+const cart = useContext(CartContext)
+
+```
+
+> **Note:** Provide once, read anywhere with useContext — no more prop drilling.
+
+**useReducer and custom hooks**
+
+Think of it like… A reducer is a vending machine — press a labelled button (an action) and get a predictable new state, every time.
+
+- useReducer suits complex state with several related actions, like a cart's add, remove and clear.
+- A reducer is a pure function (state, action) => newState — same inputs always give the same output.
+- It must build and return new state, never mutate the state it was handed.
+- A custom hook is a function starting with 'use' that bundles hook logic for reuse.
+- Custom hooks share logic, not state — each component that calls one gets its own independent state.
+
+```bash
+
+function reducer(state, action) {
+  switch (action.type) {
+    case 'add': return { count: state.count + 1 }
+    default: return state
+  }
+}
+
+```
+
+> **Note:** Reducers are pure (state, action) => newState; custom hooks share logic, not state.
+
+
+### Deep Dive — State is a snapshot, and updates are immutable
+
+The deepest source of confusion with useState is expecting the state variable to change the moment you set it. It does not. Within a single render, a state value is a snapshot — a photograph taken when that render began — and it stays frozen at that value for the whole render, no matter how many times you call the setter. This is why setCount(count + 1) called twice in a row only increments once: both calls read the same frozen count and both schedule it to become that same value plus one. When the next value depends on the previous, you must use the updater form, setCount(c => c + 1), which hands React a function that receives the latest pending value rather than the stale snapshot. Two updater calls correctly increment by two, because each builds on the result of the last.
+
+The second half of using state correctly is immutability. React decides whether to re-render by checking whether the new state is a different reference from the old one — not whether its contents differ. So cart.push(item) is invisible to React: it mutates the same array, the reference is unchanged, and nothing re-renders. Mutating state is like editing the original photograph; React only reacts when you hand it a brand-new print. You create that new reference with the spread operator from the refresher: setCart([...cart, item]) makes a fresh array, and setCourse({ ...course, price: 520 }) makes a fresh object. This is why the seemingly small spread-and-destructure skills turn out to underpin every single state update you will write.
+
+- A state value is a snapshot, frozen for the whole render.
+- Use setX(prev => ...) whenever the next value depends on the previous one.
+- React re-renders on a new reference, not on changed contents.
+- Build new arrays/objects with spread; never push or mutate state in place.
+
+```bash
+setCount(count + 1)     // stale: +1 total
+setCount(count + 1)
+
+setCount((c) => c + 1)  // updater: +1
+setCount((c) => c + 1)  // updater: +2
+```
+
+
+### Deep Dive — useEffect: dependencies, cleanup and StrictMode
+
+useEffect exists for side effects — the things that reach outside React's render, such as fetching data, setting up a subscription, starting a timer, or touching the DOM directly. Its behaviour is governed entirely by its second argument, the dependency array, which acts like a guest list: the effect re-runs only when a value on the list actually changes. An empty array means it runs once after the first render and never again. Listing [id] means it re-runs whenever id changes, which is exactly how you refetch when the user navigates to a different course. Omitting the array entirely means it runs after every render, which is almost always a mistake and a common cause of infinite fetch loops in generated code.
+
+The other half of useEffect is cleanup, and it is the part AI code forgets most often. Any effect that starts something ongoing must also stop it, or you leak. A timer keeps ticking after the component is gone; an event listener keeps firing; a subscription keeps receiving. You prevent this by returning a cleanup function from the effect — React runs it before the next effect and when the component unmounts. The mental image is turning the tap off as you leave the room: whatever you turned on, turn off in the returned function. clearInterval, removeEventListener and unsubscribe all live there.
+
+This is where StrictMode enters, and why it confuses people. In development, React's StrictMode deliberately mounts each component, immediately unmounts it, and mounts it again. It does this to expose effects with no cleanup: if your effect sets a timer and never clears it, StrictMode's double-invoke leaves two timers running and you notice. So a console message that logs twice in development is not a bug — it is React holding up a mirror to a missing cleanup. Write the cleanup, and the double-invoke becomes harmless. In production StrictMode does not double-invoke, but by then your effects are already correct.
+
+- The dependency array controls when the effect re-runs: [] once, [dep] on change, none every render.
+- Return a cleanup function to tear down timers, listeners and subscriptions.
+- StrictMode double-invokes effects in development to expose missing cleanups.
+- A double log in dev usually means an effect you forgot to clean up.
+
+```bash
+useEffect(() => {
+  const t = setInterval(tick, 1000)
+  return () => clearInterval(t)   // cleanup
+}, [])
+```
+
+
+### Deep Dive — useRef, Context and the shape of shared logic
+
+useRef gives you a box whose .current value persists across renders but whose changes never trigger a render. That combination is the whole point: it is a sticky note the renderer never reads. It solves two distinct problems. First, storing a value that must survive renders but should not drive the UI — the classic case is a setInterval id you need to keep so you can clear it later; a plain variable would be reset to its initial value on every render, but a ref survives. Second, reaching a real DOM node for focus, scrolling or measurement. You attach a ref to an element with the ref prop and then read node methods off ref.current. A crucial React 19 simplification: ref is now an ordinary prop, so you can pass it straight through to your own components with no forwardRef wrapper — a source of much old boilerplate simply gone.
+
+Context solves a different problem: prop drilling, the tedious threading of a value through layers of components that do not use it, purely to reach a deep child. Context is the building's PA system compared to passing a note desk to desk down every floor — you provide a value once, high in the tree, and any component below reads it directly with useContext, skipping every layer in between. It is dependency injection for React. The one caution is that every consumer re-renders when the context value changes, so it is wrong for high-frequency updates like keystrokes; it shines for relatively stable shared state like the current user, theme, or cart.
+
+For state with several related operations, useReducer is often clearer than juggling many useState calls. A reducer is a pure function of the form (state, action) => newState — a vending machine where each labelled button (action) yields a predictable new state, and, being pure, it must return new state rather than mutating what it was given. Finally, a custom hook is any function named with a leading 'use' that packages hook logic for reuse. The vital thing to grasp is that custom hooks share logic, not state: two components that call the same useToggle each get their own independent toggle. You are reusing the behaviour, not sharing a single value between them.
+
+- A ref persists across renders without causing one — for stored ids and DOM access.
+- React 19 makes ref a normal prop, so no forwardRef is needed.
+- Context provides a value once and reads it anywhere below, ending prop drilling.
+- Reducers are pure (state, action) => newState; custom hooks share logic, not state.
+
+```bash
+const inputRef = useRef(null)
+useEffect(() => inputRef.current.focus(), [])
+<input ref={inputRef} />   // React 19: ref is a prop
+```
 
 
 ### Lab 4.1 — useState — State, Snapshots and Immutability
@@ -1026,6 +2166,241 @@ Finally, you will learn where security actually lives. It is not in hiding the D
 - **Public URLs, private connection string** — The VITE_NEON_* URLs are safe to ship. DATABASE_URL carries the password and bypasses RLS — it must never reach the browser.
 
 
+### Concepts Explained — Topic 05
+
+**Every fetch has three states**
+
+Think of it like… Every fetch is a package delivery — it is either in transit, lost, or on your doorstep, and the UI must show all three.
+
+- A remote read is never instant, so you must model loading, error and success as distinct states.
+- Hold three pieces of state: the data, a loading flag, and an error value.
+- Show a spinner while loading, a message on error, and the data on success — never assume success.
+- AI-generated code reliably writes the loading and success branches and forgets the error one.
+- A missing error branch is why a real app spins forever on a typo instead of telling the user.
+
+```bash
+
+const [data, setData] = useState(null)
+const [loading, setLoading] = useState(true)
+const [error, setError] = useState(null)
+
+```
+
+> **Note:** Model loading, error and success — the error branch is the one AI skips.
+
+**fetch does not reject on 404**
+
+Think of it like… fetch only cries if the road is out — a 404 is a signed 'not found' slip delivered successfully, so you must read the slip.
+
+- fetch rejects its Promise only on a network failure, not on a 404 or 500 HTTP response.
+- A 404 is a successful delivery of a failure message, so the await resolves normally.
+- Always check response.ok (true for 200-299) before you read the body.
+- If it is not ok, throw an error so your catch block runs and the error state is set.
+- Skip this check and you will call .json() on an error page and render nonsense.
+
+```bash
+
+const res = await fetch(url)
+if (!res.ok) {
+  throw new Error(`Request failed: ${res.status}`)
+}
+const data = await res.json()
+
+```
+
+> **Note:** Check response.ok before reading the body — fetch won't reject on 404.
+
+**No async effect; use AbortController**
+
+Think of it like… An AbortController is a cancel button on an order — when the component leaves, you call it off before a stale reply arrives.
+
+- Never make the useEffect callback itself async — it must return a cleanup, not a Promise.
+- Define an async function inside the effect and call it, keeping the effect itself synchronous.
+- If the component unmounts mid-request, setting state on the stale reply warns and wastes work.
+- Create an AbortController, pass its signal to fetch, and abort it in the effect's cleanup.
+- This cancels the in-flight request the moment the component leaves or the dependency changes.
+
+```bash
+
+useEffect(() => {
+  const ac = new AbortController()
+  loadCourses(ac.signal)
+  return () => ac.abort()   // cancel on unmount
+}, [])
+
+```
+
+> **Note:** Call an inner async fn from the effect and abort it in cleanup.
+
+**The Neon Data API**
+
+Think of it like… The Data API has two ways to fail — a polite 'no' in the reply envelope, and a thrown brick through the window; handle both.
+
+- Neon's Data API is a REST layer generated automatically in front of your Postgres tables.
+- Your React app queries it directly over HTTPS with a client like neon.from('courses').select('*').
+- A query that runs but is rejected resolves to { data, error } — you must read error, not assume data.
+- A genuine network failure rejects the Promise instead, so a try/catch is still required.
+- Handle both channels, and always clear the loading flag in a finally so the UI never hangs.
+
+```bash
+
+const { data, error } = await neon
+  .from('courses')
+  .select('*')
+
+if (error) setError(error.message)
+else setCourses(data)
+
+```
+
+> **Note:** The Data API fails two ways: an { error } in the reply and a thrown reject.
+
+**GRANT: the anonymous role**
+
+Think of it like… A GRANT is the key to the building's front door — the anonymous visitor holds no key at all until you cut them one.
+
+- Through the Data API, unauthenticated requests run as the Postgres role 'anonymous'.
+- That role starts with zero privileges: it cannot read or write any table until you GRANT it.
+- A GRANT decides whether a role may touch a table at all, and for which operations.
+- Grant SELECT on public catalogue tables to anonymous; grant writes only to authenticated.
+- If a query silently returns nothing, a missing GRANT is the first thing to check.
+
+```bash
+
+GRANT SELECT ON courses TO anonymous;
+
+GRANT SELECT, INSERT, UPDATE, DELETE
+  ON enrollments TO authenticated;
+
+```
+
+> **Note:** anonymous can touch nothing until you GRANT — grants gate the table.
+
+**RLS: policies narrow, never widen**
+
+Think of it like… RLS is the guard inside checking name badges room by room — it can only send you to fewer rooms than your key opens, never more.
+
+- A GRANT says whether a role may touch a table; Row Level Security says which rows within it.
+- Enable RLS on a table and write policies that filter rows per user for each operation.
+- RLS can only narrow what a GRANT already allows — it never widens access the GRANT withheld.
+- So security is a two-step lock: the GRANT opens the table, the policy filters the rows.
+- A typical policy limits rows to the current user via auth.user_id(), covered next.
+
+```bash
+
+CREATE POLICY own_rows ON enrollments
+  FOR SELECT TO authenticated
+  USING (user_id = auth.user_id());
+
+```
+
+> **Note:** GRANT gates the table; RLS filters the rows and only ever narrows.
+
+**The JWT and auth.user_id()**
+
+Think of it like… A JWT is a tamper-proof wristband from the door staff — Postgres reads your id off it and cannot be fooled by a marker pen.
+
+- Neon Auth signs a JWT when a user logs in, and the client attaches it to every Data API request.
+- Postgres verifies the signature, so the token cannot be forged or edited in the browser.
+- Inside a policy, auth.user_id() returns the JWT's 'sub' claim — the user's id — as text.
+- You compare that against a table's user_id column to scope rows to their owner.
+- The JWT, not any client-side check, is the real security boundary of the whole app.
+
+```bash
+
+-- auth.user_id() returns the JWT 'sub' as text
+INSERT INTO enrollments (user_id, course_id)
+VALUES (auth.user_id(), 42);
+
+```
+
+> **Note:** The signed JWT is the security boundary; auth.user_id() reads its sub.
+
+**Public URLs, private connection**
+
+Think of it like… The VITE_NEON_ URL is your public street address; DATABASE_URL is the key to the house — post one, hide the other.
+
+- The VITE_NEON_ URLs for the Data API and Auth are public and safe to ship in the browser bundle.
+- Their safety comes not from hiding them but from GRANTs and RLS enforcing access on the server.
+- DATABASE_URL is different: it carries the database password and bypasses RLS entirely.
+- It must never appear in client code or in any VITE_ variable, or you expose the whole database.
+- Use DATABASE_URL only in trusted server-side scripts and migrations, never in the React app.
+
+```bash
+
+# .env.local
+VITE_NEON_DATA_API_URL=https://...   # public
+VITE_NEON_AUTH_URL=https://...       # public
+DATABASE_URL=postgres://...          # SECRET
+
+```
+
+> **Note:** Ship the VITE_NEON_ URLs; never let DATABASE_URL reach the browser.
+
+
+### Deep Dive — The three states of a fetch, and response.ok
+
+Any time your app reads data from a server, that read takes time and can fail, so it is never in one state — it is in one of three: loading, error, or success. Model all three explicitly, usually as three pieces of state: the data itself, a loading flag, and an error value. While loading, show a spinner; on error, show a message; on success, render the data. It sounds obvious, but this is precisely where AI-generated code fails in a recognisable way: it reliably writes the loading and success branches and forgets the error branch entirely. That omission is exactly why a real app spins forever instead of telling the user something went wrong — there is no error state for it to show. Treat a fetch as a package delivery that is either in transit, lost, or on your doorstep, and make sure your UI can render all three.
+
+There is a specific trap in the browser's fetch that magnifies this. fetch only rejects its Promise on a genuine network failure — the road being out. A 404 or a 500 is a response that arrived successfully; it is a signed 'not found' slip, delivered to your door. So the await resolves normally, and if you go straight to response.json() you will happily parse an error page and render nonsense. The guard is to check response.ok, which is true only for status codes in the 200s, before reading the body — and to throw if it is not, so your catch block runs and sets the error state. This single check is one of the most common things missing from generated data-fetching code.
+
+- Model loading, error and success as three explicit states.
+- AI code reliably writes loading and success and forgets error.
+- fetch rejects only on network failure — a 404 resolves normally.
+- Check response.ok before reading the body, and throw when it is false.
+
+```bash
+const res = await fetch(url)
+if (!res.ok) {
+  throw new Error(`Request failed: ${res.status}`)
+}
+const data = await res.json()
+```
+
+
+### Deep Dive — Fetching inside effects without leaks
+
+When you fetch inside useEffect, two rules keep you out of trouble. First, never make the effect callback itself async. An async function returns a Promise, but useEffect expects its callback to return either nothing or a cleanup function — hand it a Promise and cleanup breaks. The correct shape is to define an async function inside the effect and call it, leaving the effect callback itself synchronous. Second, handle the case where the component unmounts, or the dependency changes, while a request is still in flight. If the response arrives after the component is gone and you call setState on it, React warns you and you have wasted work — worse, in a fast-navigating app an older, slower request can land after a newer one and overwrite it.
+
+The tool for this is AbortController. You create one, pass its signal into fetch, and call its abort method in the effect's cleanup function. It is a cancel button on an order: when the component leaves, you call the order off before a stale reply can arrive. This ties the in-flight request's lifetime to the component's, so navigating away mid-fetch cleanly cancels the request instead of leaking it. Combine this with the three-states discipline and a finally block that always clears the loading flag, and you have a fetch that behaves correctly whether it succeeds, fails, or is interrupted.
+
+- Never make the useEffect callback async — define an inner async function and call it.
+- A late response setting state after unmount wastes work and warns.
+- Pass an AbortController signal to fetch and abort it in cleanup.
+- Clear the loading flag in a finally so the UI never hangs.
+
+```bash
+useEffect(() => {
+  const ac = new AbortController()
+  loadCourses(ac.signal)
+  return () => ac.abort()   // cancel on unmount
+}, [])
+```
+
+
+### Deep Dive — Neon: the Data API, GRANTs, RLS and the JWT
+
+Neon is serverless Postgres, and this course uses three of its parts. Postgres itself gives you real tables, constraints and SQL. The Data API is a REST layer Neon generates automatically in front of those tables, which your React app calls directly over HTTPS — no Express server of your own to write — with a client whose queries read like neon.from('courses').select('*'). And Neon Auth issues signed JWTs for email/password accounts. A key subtlety mirrors the fetch lesson: the Data API can fail in two different channels. A query that runs but is rejected resolves to an object with an error field — a polite 'no' in the reply envelope — so you must read error, not blindly assume data. A true network failure rejects the Promise, a brick through the window. You handle both, and clear loading in a finally, or the UI can hang.
+
+Security in Neon is a two-layer lock, and confusing the layers is a common mistake. The first layer is the GRANT. Through the Data API, unauthenticated requests run as the Postgres role 'anonymous', and that role begins with no privileges whatsoever — it cannot read or write any table until you explicitly GRANT it. A GRANT is the key to the front door: it decides whether a role may touch a table at all, and for which operations. You grant SELECT on your public course catalogue to anonymous, but grant writes only to authenticated users. If a query silently returns nothing, a missing GRANT is the first thing to suspect.
+
+The second layer is Row Level Security. Where a GRANT decides whether you may touch a table, RLS decides which rows within it. It is the guard inside the building checking badges room by room. The rule that matters most is that RLS can only narrow what a GRANT already allows — it never widens access the GRANT withheld. A policy scopes rows to their owner using auth.user_id(), which returns the JWT's 'sub' claim as text. And this is the real security boundary of the whole app: Neon Auth signs the JWT, the client attaches it to every request, and Postgres verifies the signature, so the user's identity cannot be forged in the browser. It follows that the VITE_NEON_ URLs are genuinely safe to ship — their safety comes from RLS on the server, not from hiding them — whereas DATABASE_URL carries the password, bypasses RLS entirely, and must never appear in client code or any VITE_ variable.
+
+- The Data API is an auto-generated REST layer your React app calls directly.
+- It fails two ways: an { error } in the reply, or a thrown network reject.
+- A GRANT gates the whole table; anonymous has nothing until you grant it.
+- RLS filters rows and only ever narrows a GRANT, scoping via auth.user_id().
+- VITE_NEON_ URLs are safe to ship; DATABASE_URL bypasses RLS and must stay secret.
+
+```bash
+GRANT SELECT ON courses TO anonymous;
+
+CREATE POLICY own_rows ON enrollments
+  FOR SELECT TO authenticated
+  USING (user_id = auth.user_id());
+```
+
+
 ### Lab 5.1 — Fetching Data from a Public REST API
 
 Objective: read remote data with correct loading, error and cancellation handling.
@@ -1262,6 +2637,223 @@ Two lessons matter most here. Put filter state in the URL, not in a component, s
 - **URL state beats component state** — Filters in ?category=Frontend are shareable, bookmarkable, and survive the back button and a refresh.
 - **Wait for auth before you redirect** — The session resolves asynchronously. Guard on loading first, or a signed-in user is bounced to /login on every refresh.
 - **A client guard is UX, not security** — Anyone can edit the JavaScript. Row Level Security on the server is what actually protects the data.
+
+
+### Concepts Explained — Topic 06
+
+**A Single Page Application**
+
+Think of it like… A single-page app is a theatre with one stage — JavaScript changes the scenery and the marquee while the audience never leaves their seats.
+
+- A traditional site fetches a fresh HTML page from the server on every navigation.
+- A single-page app loads one HTML document, then JavaScript swaps the view in place.
+- The router also rewrites the URL bar so back, forward and bookmarks still work.
+- No server round-trip means navigation is instant and React state is preserved across views.
+- React Router maps each URL path to the component that should render for it.
+
+```bash
+
+<Routes>
+  <Route path='/' element={<Home />} />
+  <Route path='/courses' element={<Courses />} />
+  <Route path='*' element={<NotFound />} />
+</Routes>
+
+```
+
+> **Note:** One document; JS swaps views and rewrites the URL, no server reload.
+
+**Use <Link>, not <a>**
+
+Think of it like… An <a> tag rebuilds the whole theatre between scenes; <Link> just swaps the set, keeping every actor in place.
+
+- A plain <a href> triggers a full-page reload, refetching the whole app from scratch.
+- That reload throws away all React state you were holding — cart, form, scroll, everything.
+- <Link to> navigates within the SPA, swapping the view without any reload.
+- It updates the URL and lets React Router render the matching component instantly.
+- Use <a> only for links that truly leave your app; use <Link> for every internal route.
+
+```bash
+
+import { Link } from 'react-router'
+
+<Link to='/courses'>Browse</Link>   // SPA nav
+<a href='/courses'>Browse</a>        // full reload
+
+```
+
+> **Note:** <Link> navigates in-app and keeps state; <a> reloads and loses it.
+
+**Layout routes and <Outlet/>**
+
+Think of it like… A layout route is a picture frame with a window — <Outlet/> is the window where each page's picture slots into the same frame.
+
+- A layout route is a parent route that renders shared chrome like a navbar and footer.
+- Its child routes render inside it, so the shared frame is written once, not per page.
+- The layout component renders <Outlet/> to mark where the matched child should appear.
+- React Router fills that Outlet with whichever child route matches the current URL.
+- This keeps common structure DRY and makes nested sections easy to organise.
+
+```bash
+
+<Route element={<Layout />}>
+  <Route path='/' element={<Home />} />
+  <Route path='/about' element={<About />} />
+</Route>
+// Layout renders <Outlet /> for the child
+
+```
+
+> **Note:** A layout route holds shared chrome; <Outlet/> is where children render.
+
+**Dynamic params and useParams**
+
+Think of it like… A dynamic segment is a mail slot labelled :id — useParams reaches in and reads whichever course number the URL dropped through.
+
+- A path segment starting with a colon, like :id, is a placeholder that matches any value.
+- One route definition then serves every course: /courses/1, /courses/2 and so on.
+- Inside the component, useParams() returns an object of the matched segment values.
+- Read the id with const { id } = useParams(), then fetch that specific record.
+- useNavigate() lets you move programmatically, for example after a successful form submit.
+
+```bash
+
+<Route path='/courses/:id' element={<Course />} />
+
+function Course() {
+  const { id } = useParams()
+  return <h1>Course {id}</h1>
+}
+
+```
+
+> **Note:** A :param matches any value; useParams() reads it inside the component.
+
+**URL state beats component state**
+
+Think of it like… Putting filters in the URL is writing them on a shareable ticket — bookmark it, send it, hit back, and the same view returns.
+
+- Filters, search terms and pagination are state, but they belong in the URL, not just useState.
+- A URL like ?category=Frontend is shareable, bookmarkable and survives a refresh.
+- It also makes the browser back button restore the previous filter instead of leaving the app.
+- useSearchParams reads and writes the query string like a piece of state.
+- Reach for URL state whenever a view should be reproducible from its link alone.
+
+```bash
+
+const [params, setParams] = useSearchParams()
+
+const category = params.get('category') ?? 'All'
+setParams({ category: 'Frontend' })
+
+```
+
+> **Note:** Put shareable view state in the URL with useSearchParams, not useState.
+
+**Protected routes wait for auth**
+
+Think of it like… Guarding before auth loads is checking a wristband in the dark — wait for the lights (loading) or you eject your own paying guest.
+
+- A protected route should render only for a signed-in user and redirect everyone else.
+- The catch is that the session resolves asynchronously, so at first you know neither in nor out.
+- Guard on the loading state first: while loading, show a spinner and redirect nobody.
+- Only once loading is false do you decide: render the page, or Navigate to /login.
+- Skip the loading check and a signed-in user is bounced to login on every single refresh.
+
+```bash
+
+function Protected({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Spinner />
+  return user ? children : <Navigate to='/login' />
+}
+
+```
+
+> **Note:** Wait for loading before redirecting, or you eject real users on refresh.
+
+**A client guard is UX, not security**
+
+Think of it like… A client-side guard is a velvet rope, not a vault — anyone can step over it in the code; only RLS on the server locks the door.
+
+- Hiding a link or redirecting from a route improves the experience for honest users.
+- It is not security: anyone can edit the JavaScript, call the API directly, or forge a request.
+- The client cannot be trusted, because it runs entirely on the user's own machine.
+- Real protection lives on the server, where GRANTs and RLS decide what each token may do.
+- Design so that even a bypassed client guard exposes nothing the server would not already allow.
+
+```bash
+
+// Hiding the link is not security:
+{user && <Link to='/dashboard'>Dashboard</Link>}
+
+// RLS on the server is what protects the rows.
+
+```
+
+> **Note:** Client guards are UX only; server-side RLS is what actually protects data.
+
+
+### Deep Dive — Single-page apps and client-side routing
+
+A traditional website fetches a fresh HTML page from the server every time you navigate — you physically move to a new document. A single-page application works differently: it loads one HTML document once, and from then on JavaScript swaps the visible view in place and rewrites the URL bar, with no server round-trip. It is a theatre with a single stage where the scenery and the marquee change while the audience never leaves their seats. The benefit is that navigation is instant and, crucially, your React state survives it — the cart, the form, the scroll position are all still there because the page never actually reloaded.
+
+React itself has no router; routing is a separate concern solved by a library, and this course uses React Router in its declarative mode. You declare a set of routes that map URL paths to the components that should render for them, and the router watches the URL and renders the match. This is why the choice between <Link> and a plain <a> tag is not cosmetic. An <a href> triggers a full-page reload: it rebuilds the entire theatre between scenes and throws away every piece of React state you were holding. <Link to> navigates within the SPA — it swaps the set and updates the URL while keeping every actor in place. Use <a> only for links that truly leave your app, and <Link> for every internal route.
+
+- An SPA loads one document; JavaScript swaps views and rewrites the URL.
+- Navigation is instant and React state survives because nothing reloads.
+- React has no built-in router; React Router maps paths to components.
+- <Link> navigates in-app and preserves state; <a> reloads and discards it.
+
+```bash
+import { Link } from 'react-router'
+
+<Link to='/courses'>Browse</Link>   // SPA nav
+<a href='/courses'>Browse</a>        // full reload
+```
+
+
+### Deep Dive — Layouts, dynamic params and URL state
+
+Real apps share chrome — a navbar, a footer, a sidebar — across many pages, and you do not want to repeat it in every component. A layout route solves this: it is a parent route that renders the shared structure once, and its child routes render inside it. The layout marks where children go by rendering <Outlet/> — a picture frame with a window, where each page's picture slots into the same surrounding frame. React Router fills that Outlet with whichever child route matches the current URL, so the shared chrome is written once and every nested page appears inside it.
+
+Most real routes are not fixed strings but patterns. A path segment written with a leading colon, like /courses/:id, is a placeholder that matches any value, so one route definition serves every course from /courses/1 to /courses/999. Inside the component, useParams() reads the matched value out — const { id } = useParams() — like reaching into a labelled mail slot and pulling out whichever number the URL dropped through. When you need to navigate in code rather than from a click, for instance after saving a form, useNavigate() does it.
+
+Finally, an important habit: some state belongs in the URL, not in useState. Filters, search terms and pagination are the classic cases. If a user filters the catalogue to ?category=Frontend and that lives only in component state, the view vanishes on refresh and cannot be shared. Put it in the URL with useSearchParams and it becomes a shareable ticket — bookmark it, send it to a colleague, press the back button, refresh the page, and the exact same view returns every time. The rule of thumb is: if a view should be reproducible from its link alone, its state belongs in the URL.
+
+- A layout route renders shared chrome once; <Outlet/> is where children appear.
+- A :param matches any value; useParams() reads it inside the component.
+- useNavigate() moves programmatically, e.g. after a successful submit.
+- Put shareable view state (filters, search) in the URL with useSearchParams.
+
+```bash
+<Route path='/courses/:id' element={<Course />} />
+
+function Course() {
+  const { id } = useParams()
+  return <h1>Course {id}</h1>
+}
+```
+
+
+### Deep Dive — Protected routes, and why a client guard is not security
+
+Some pages should only render for a signed-in user — a private dashboard, an account page. A protected route wraps such a page and redirects everyone else to the login screen. The subtle part is timing. When your app first loads, the authentication session resolves asynchronously: for a brief moment you do not yet know whether anyone is signed in. If your guard treats that unknown moment as 'not signed in' and redirects, then a genuinely signed-in user gets bounced to /login on every single refresh, because the redirect fires before the session has loaded. It is checking a wristband in the dark and ejecting your own paying guest. The fix is to guard on the loading state first: while loading, render a spinner and redirect nobody; only once loading is false do you decide between rendering the page and navigating to login.
+
+The most important idea in the whole topic, though, is that a client-side guard is user experience, not security. Hiding a dashboard link from signed-out users and redirecting them away from a route makes the app pleasant and coherent — but it protects nothing, because all of that code runs on the user's own machine. Anyone can open dev tools, edit the JavaScript, or call your API directly, stepping straight over the velvet rope. Real protection lives on the server, and for this app that means the GRANTs and Row Level Security from Topic 5, where Postgres itself decides — from the verified JWT — exactly which rows each user may read and write. Design so that even if the client guard is completely bypassed, the server exposes nothing it would not already allow. The client makes the app nice to use; the server is what makes it safe.
+
+- A protected route renders only for signed-in users and redirects the rest.
+- The session loads asynchronously — guard on loading before you redirect.
+- Skip that check and real users get bounced to login on every refresh.
+- A client guard is UX only; server-side RLS is what actually protects the data.
+
+```bash
+function Protected({ children }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Spinner />
+  return user ? children : <Navigate to='/login' />
+}
+```
 
 
 ### Lab 6.1 — Routes, Links and Layout Routes
@@ -1505,6 +3097,125 @@ The live URL loads the catalogue signed out, a deep link works after a refresh, 
 **Watch out for**
 
 `VITE_` variables are baked in at build time. Changing one in the Vercel dashboard does nothing until you redeploy. And add your production domain to Neon's allowed origins, or auth works locally and fails in production.
+
+---
+
+
+## The Illustration Projects
+
+SkillForge Academy shows you how the pieces of a real application fit together. That is exactly why it is a poor place to meet any one piece for the first time: a large app teaches architecture, but it hides the individual idea behind nine other ideas.
+
+So alongside it the course ships four small, standalone React apps. Each strips everything else away so that one cluster of concepts has nowhere to hide. They need no database and no accounts — clone, install, run. Open them when a concept refuses to click, and break them on purpose.
+
+
+### QuickNotes — a note-taking app
+
+Forms, controlled inputs, lists and keys, effects and custom hooks — with nothing else in the way.
+
+Why it exists: A form is the smallest place where React's 'state is the single source of truth' rule becomes unavoidable.
+
+**It isolates these concepts**
+
+- Controlled inputs: value + onChange make React the source of truth.
+- One state object per form, updated with a computed key: [e.target.name].
+- e.preventDefault() stops the browser's native form submission.
+- Lists, keys, and two distinct empty states (no notes vs no matches).
+- useEffect with cleanup, plus useLocalStorage and useDebounce.
+- Prop drilling, felt on purpose — the shopping cart then fixes it.
+
+**Run it**
+
+```bash
+cd projects/notes-app
+npm install
+npm run dev
+```
+
+> **Note:** Maps to Topic 3 (Labs 3.3–3.4) and Topic 4 (Labs 4.2, 4.5). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
+
+---
+
+
+### TaskFlow — Kanban board and Gantt chart
+
+A project manager with drag-and-drop columns and a hand-rolled Gantt timeline. No drag library, no chart library.
+
+Why it exists: Reordering a list is where key={index} stops being a warning in the console and starts corrupting your data in front of you.
+
+**It isolates these concepts**
+
+- useReducer with named actions: MOVE_TASK, ADD_TASK, DELETE_TASK, REORDER.
+- Immutable nested updates — moving a task rewrites two columns at once.
+- A live toggle that switches key={index} on and off, so you SEE the bug.
+- useRef holds the dragged task id: it survives renders and causes none.
+- The Gantt bars, the counts and the date range are all derived at render.
+- Native HTML5 drag and drop, and a CSS-grid timeline — no libraries.
+
+**Run it**
+
+```bash
+cd projects/kanban-gantt
+npm install
+npm run dev
+```
+
+> **Note:** Maps to Topic 4 (Labs 4.1–4.4). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
+
+---
+
+
+### Crypto Dash — a live API dashboard
+
+The full anatomy of a remote read: loading, error, empty and success — plus the race condition nobody tells you about.
+
+Why it exists: Every fetch has three states and AI-generated code writes two of them. This project makes the missing one impossible to ignore.
+
+**It isolates these concepts**
+
+- The four states rendered explicitly: loading, error, empty, success.
+- response.ok — fetch does NOT reject on a 404 or a 500, only on a network failure.
+- Why a useEffect callback must never be async, and the pattern that replaces it.
+- AbortController cancels a stale request so it cannot overwrite a fresh one.
+- Search and sort are derived at render; only the limit refetches.
+- A useFetch custom hook returning { data, loading, error, refetch }.
+
+**Run it**
+
+```bash
+cd projects/crypto-dash
+npm install
+npm run dev
+```
+
+> **Note:** Maps to Topic 5 (Lab 5.1). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
+
+---
+
+
+### ShopKart — Context and useReducer
+
+Feel prop drilling first, then delete it with Context. A global cart, a pure reducer, and a memoised provider.
+
+Why it exists: Context only makes sense once you have suffered threading a prop through four components that never use it.
+
+**It isolates these concepts**
+
+- Prop drilling shown first — App → ProductList → ProductCard → button.
+- Context is dependency injection, not a state manager. It shares, it does not store.
+- createContext, <Provider value>, useContext, and a guard hook that throws.
+- useReducer with pure actions: ADD, REMOVE, INCREMENT, DECREMENT, CLEAR.
+- useMemo on the provider value, or every consumer re-renders on every render.
+- The cart total and badge count are derived — never mirrored into state.
+
+**Run it**
+
+```bash
+cd projects/shopping-cart
+npm install
+npm run dev
+```
+
+> **Note:** Maps to Topic 4 (Lab 4.4). The project's own README.md contains the full walkthrough, a vibe prompt, an audit checklist and a Common errors table.
 
 ---
 

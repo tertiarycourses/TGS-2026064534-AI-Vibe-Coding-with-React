@@ -202,6 +202,28 @@ a giant prop list. Instead, `Section` accepts `children` and simply renders what
 nest inside it. It stays tiny and generic; the caller composes the specific content. Most
 good React APIs prefer `children` (composition) over an ever-growing bag of config props.
 
+`children` and named props are not either/or — a well-designed component usually takes both. A
+reusable `Button` is the classic example: its label is whatever you nest inside it, while its
+behaviour and styling arrive as ordinary props.
+
+```jsx
+function Button({ children, onClick, variant = 'primary', disabled = false }) {
+  return (
+    <button className={variant} onClick={onClick} disabled={disabled}>
+      {children}
+    </button>
+  )
+}
+// <Button variant="secondary" onClick={enroll}>Add to cart</Button>
+```
+
+The `{children}` slot makes it flexible about *content*; the `onClick`, `variant` and `disabled`
+props keep it configurable about *behaviour*. That is the same shape as `Section` (a `title` prop
+plus `children`), and it is how you build every small UI primitive: name the handful of things that
+vary, and let `children` absorb the rest. Notice that `onClick` here is a **function passed down as a
+prop** — the "events up" half of one-way data flow, which Lab 3.4 leans on to send a child's changes
+back to its parent.
+
 ### Props vs state (a preview)
 
 You will meet **state** in Topic 4, but it helps to see the contrast now:
