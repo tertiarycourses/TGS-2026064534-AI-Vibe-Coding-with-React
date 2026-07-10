@@ -1,0 +1,36 @@
+# Dependencies — reinstallable with `npm install`
+node_modules/
+
+# Build output — rebuildable with `npm run build`
+dist/
+build/
+*.tsbuildinfo
+
+# Secrets — NEVER commit these.
+# The Neon connection string (DATABASE_URL) bypasses Row Level Security.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.netrc
+.npmrc
+
+# WSQ assessment materials (confidential — never pushed)
+/assessment/
+/assessment\ /
+
+# Python bytecode from the courseware build pipeline
+__pycache__/
+*.pyc
+
+# Tooling / OS noise
+.playwright-mcp/
+.DS_Store
+*.log
+.vscode/
+.idea/

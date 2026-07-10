@@ -1,0 +1,43 @@
+// Everything here is DERIVED from props during render — no useState, no useEffect.
+// The cart's ids plus the full course list are enough to compute the count and
+// total every time, so storing them again as state would only risk going stale.
+export default function CartSummary({ cart, courses, onRemove }) {
+  const enrolled = courses.filter((course) => cart.includes(course.id))
+  const total = enrolled.reduce((sum, course) => sum + course.price, 0)
+
+  if (enrolled.length === 0) {
+    return (
+      <p className="muted" style={{ marginBottom: '1.25rem' }}>
+        Your cart is empty — enroll in a course to get started.
+      </p>
+    )
+  }
+
+  return (
+    <div className="card" style={{ marginBottom: '1.25rem' }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <strong>
+          {enrolled.length} course{enrolled.length > 1 ? 's' : ''} in your cart
+        </strong>
+        <strong>SGD {total}</strong>
+      </div>
+
+      <ul style={{ listStyle: 'none', margin: '0.75rem 0 0', padding: 0 }}>
+        {enrolled.map((course) => (
+          <li
+            key={course.id}
+            className="row"
+            style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}
+          >
+            <span>
+              {course.emoji} {course.title}
+            </span>
+            <button className="secondary" onClick={() => onRemove(course.id)}>
+              Remove
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
