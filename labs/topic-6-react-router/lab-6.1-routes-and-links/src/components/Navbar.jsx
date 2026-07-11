@@ -1,43 +1,44 @@
 import { NavLink, Link } from 'react-router-dom'
 import { useTheme } from '../context/ThemeContext'
 
-// The brand is a plain <Link> (just navigate home). The two nav items are
-// <NavLink>s, which know whether their route is active and pass that to the
-// render-prop below so the current page's link can style itself.
-const linkStyle = ({ isActive }) => ({
-  color: isActive ? 'var(--brand)' : 'var(--ink-soft)',
-  fontWeight: isActive ? 600 : 400,
-  textDecoration: 'none',
-})
+// NavLink hands its className a render function with an { isActive } flag, so the
+// current tab can style itself without the component tracking the URL by hand.
+// The shortlist badge, the Dashboard link and Sign in / Sign out arrive in
+// Lab 6.3 — for now the navbar is just the brand, two tabs and the theme toggle.
+const navClass = ({ isActive }) => (isActive ? 'nav__link is-active' : 'nav__link')
 
 export default function Navbar() {
   const { theme, toggle } = useTheme()
 
   return (
-    <nav
-      className="row"
-      style={{
-        justifyContent: 'space-between',
-        padding: '1rem 1.5rem',
-        borderBottom: '1px solid var(--line)',
-        background: 'var(--surface)',
-      }}
-    >
-      <Link to="/" style={{ textDecoration: 'none' }}>
-        <strong>🎓 SkillForge Academy</strong>
-      </Link>
+    <header className="nav">
+      <div className="nav__inner">
+        <Link to="/" className="brand">
+          <span className="brand__mark">🍞</span>
+          <span className="brand__text">
+            Cook&nbsp;&amp;&nbsp;Bake<small>Academy</small>
+          </span>
+        </Link>
 
-      <div className="row" style={{ gap: '1rem' }}>
-        <NavLink to="/courses" style={linkStyle}>
-          Courses
-        </NavLink>
-        <NavLink to="/about" style={linkStyle}>
-          About
-        </NavLink>
-        <button className="secondary" onClick={toggle} aria-label="Toggle theme">
-          {theme === 'dark' ? '☀️' : '🌙'}
-        </button>
+        <nav className="nav__links">
+          <NavLink to="/courses" className={navClass}>
+            Courses
+          </NavLink>
+          <NavLink to="/about" className={navClass}>
+            About
+          </NavLink>
+        </nav>
+
+        <div className="nav__actions">
+          <button
+            className="btn btn--sm btn--quiet"
+            onClick={toggle}
+            aria-label="Toggle theme"
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+        </div>
       </div>
-    </nav>
+    </header>
   )
 }

@@ -8,8 +8,10 @@ import { useCourse } from '../hooks/useCourse'
 import { useReviews } from '../hooks/useReviews'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { campuses, courseImage } from '../data/courses'
 
 export default function CourseDetailPage() {
+  // :slug in the route path arrives here. The URL is the input to this page.
   const { slug } = useParams()
   const navigate = useNavigate()
   const { course, loading, error } = useCourse(slug)
@@ -22,7 +24,7 @@ export default function CourseDetailPage() {
   if (loading) {
     return (
       <Section>
-        <div className="skeleton" />
+        <div className="skeleton skeleton--tall" />
       </Section>
     )
   }
@@ -35,7 +37,7 @@ export default function CourseDetailPage() {
     )
   }
 
-  // maybeSingle() returned null: no course has this slug. Render a real 404.
+  // useCourse returned course: null — the API answered 404 for this slug. Render a real 404.
   if (!course) {
     return (
       <Section title="Course not found">
@@ -47,54 +49,68 @@ export default function CourseDetailPage() {
     )
   }
 
+  const campus = campuses[course.campus]
+
   return (
     <Section>
-      {/* -1 goes back to wherever the user came from — no hardcoded path. */}
-      <button className="secondary" onClick={() => navigate(-1)}>
+      {/* -1 goes back to wherever the visitor came from — no hardcoded path. */}
+      <button className="btn btn--sm btn--quiet" onClick={() => navigate(-1)}>
         ← Back
       </button>
 
-      <div className="card" style={{ marginTop: '1rem' }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '3rem' }}>{course.emoji}</span>
-          <span className="badge">{course.category}</span>
-        </div>
-
-        <h1>{course.title}</h1>
-        <p className="muted">
-          {course.level} · {course.hours} hours
-          {/* The average is DERIVED from the reviews — never stored on the course. */}
-          {average != null && (
-            <>
-              {' · '}
-              <StarRating value={Math.round(average)} /> {average} ({count})
-            </>
-          )}
-        </p>
-        <p>{course.summary}</p>
-
+      <article className="detail">
         <div
-          className="row"
-          style={{ justifyContent: 'space-between', marginTop: '1rem' }}
-        >
-          <strong>SGD {course.price}</strong>
-          <span className="muted">{course.seats} seats left</span>
-        </div>
+          className="detail__img"
+          style={{ backgroundImage: `url('${courseImage(course.image)}')` }}
+        />
 
-        <div className="row" style={{ gap: '0.75rem', marginTop: '1rem' }}>
-          <EnrollButton course={course} />
-          <button className="secondary" onClick={() => addItem(course)}>
-            Add to cart
-          </button>
-        </div>
-      </div>
+        <div className="detail__body">
+          <div className="row">
+            <span className="badge">{course.code}</span>
+            <span className="badge">
+              {course.category === 'Bakery' ? '🧁 Bakery' : '🍳 Cooking'}
+            </span>
+            <span className="badge">{course.level}</span>
+          </div>
 
-      {/* ---- Reviews (the mini-capstone feature, Lab 6.6) ---- */}
-      <h2 style={{ marginTop: '2rem' }}>
+          <h1>
+            {course.emoji} {course.title}
+          </h1>
+
+          <p className="muted">
+            🕒 {course.weeks} week{course.weeks > 1 ? 's' : ''} · 📍 {campus.name}
+            {/* The average is DERIVED from the reviews — never stored on the course. */}
+            {average != null && (
+              <>
+                {' · '}
+                <StarRating value={Math.round(average)} /> {average} ({count})
+              </>
+            )}
+          </p>
+
+          <p>{course.summary}</p>
+          <p className="muted small">{campus.address}</p>
+
+          <div className="detail__foot">
+            <span className="card__price">S${course.fee}</span>
+            <div className="row">
+              <EnrollButton course={course} />
+              <button
+                className="btn btn--quiet"
+                onClick={() => addItem(course)}
+              >
+                Add to shortlist
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <h2 className="reviews__head">
         Reviews {count > 0 && <span className="muted">({count})</span>}
       </h2>
 
-      {/* Only signed-in users may write. Everyone may read. */}
+      {/* Only signed-in students may write. Everyone may read. */}
       {user ? (
         <ReviewForm existing={myReview} onSubmit={submit} />
       ) : (
@@ -103,7 +119,7 @@ export default function CourseDetailPage() {
         </p>
       )}
 
-      <div style={{ marginTop: '1.25rem' }}>
+      <div className="reviews__list">
         <ReviewList reviews={reviews} currentUserId={user?.id} onDelete={remove} />
       </div>
     </Section>

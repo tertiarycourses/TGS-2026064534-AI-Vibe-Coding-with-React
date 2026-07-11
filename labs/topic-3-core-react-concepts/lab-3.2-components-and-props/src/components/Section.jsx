@@ -1,12 +1,17 @@
-// A layout component. It knows nothing about courses — it only knows how to frame
-// a titled block of content. Whatever you nest between <Section>...</Section> arrives
-// as the special `children` prop and gets rendered where {children} appears.
-// This is "composition over configuration": pass content in, don't add more props.
-export default function Section({ title, subtitle, children }) {
+// A thin layout wrapper: a centred container with an optional heading. Anything you
+// nest between <Section>...</Section> arrives as the `children` prop — which is how a
+// component composes content it does not know about in advance. It knows nothing about
+// courses; it only knows how to frame a titled block. This is the SAME Section the real
+// app uses on every page — props { id, title, eyebrow, alt, children }.
+export default function Section({ id, title, eyebrow, alt, children }) {
   return (
-    <section className="container" id="catalogue">
-      <h2>{title}</h2>
-      {subtitle && <p className="muted">{subtitle}</p>}
+    <section id={id} className={alt ? 'section section--alt' : 'section'}>
+      {(title || eyebrow) && (
+        <div className="section__head">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          {title && <h2>{title}</h2>}
+        </div>
+      )}
       {children}
     </section>
   )

@@ -5,21 +5,19 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 const ThemeContext = createContext(null)
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => localStorage.getItem('skillforge-theme') || 'light')
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
 
-  // The side effect that actually themes the page: set the attribute index.css
-  // reads (:root[data-theme='dark']) and remember the choice for next visit.
+  // The one side effect: mirror the chosen theme onto <html data-theme="…">, which
+  // is what index.css keys its dark-mode variables off. Persist it for next visit.
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('skillforge-theme', theme)
+    localStorage.setItem('theme', theme)
   }, [theme])
 
-  // Memoise the value object so consumers don't re-render just because App did.
-  // A fresh { } every render is a new reference and would defeat that.
   const value = useMemo(
     () => ({
       theme,
-      toggleTheme: () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')),
+      toggle: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     }),
     [theme],
   )
@@ -27,11 +25,8 @@ export function ThemeProvider({ children }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }
 
-// The custom-hook guard: if someone calls useTheme outside a ThemeProvider,
-// ctx is null. Throwing here turns a confusing "cannot read theme of null"
-// deep in a component into a clear, immediate error message.
 export function useTheme() {
   const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme must be used inside a ThemeProvider')
+  if (!ctx) throw new Error('useTheme must be used inside <ThemeProvider>')
   return ctx
 }

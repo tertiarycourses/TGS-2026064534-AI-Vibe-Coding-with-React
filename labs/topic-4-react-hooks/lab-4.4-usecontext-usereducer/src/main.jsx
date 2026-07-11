@@ -5,8 +5,9 @@ import App from './App.jsx'
 import { ThemeProvider } from './context/ThemeContext'
 import { CartProvider } from './context/CartContext'
 
-// Providers wrap the whole app so every component below can read theme and cart.
-// Order rarely matters here; nest the more global concern (theme) on the outside.
+// The Providers must sit ABOVE everything that reads them, so we wrap <App/>.
+// Nest the more global concern (theme) on the outside. In Topic 5 an AuthProvider
+// joins them, and in Topic 6 a <BrowserRouter> wraps the lot.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider>

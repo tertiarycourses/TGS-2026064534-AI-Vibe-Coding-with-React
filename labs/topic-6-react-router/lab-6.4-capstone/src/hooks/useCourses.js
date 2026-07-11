@@ -1,20 +1,17 @@
 import { useState, useEffect } from 'react'
-import { neon } from '../lib/neon'
+import { api } from '../lib/api'
 
-// Loads the whole public catalogue from Neon's Data API. The `anonymous` role
-// has GRANT SELECT on courses plus an RLS policy of `using (true)`, which is why
-// this read works even while signed out.
+// Loads the public catalogue from GET /api/courses.
 //
-// A Data API call can fail in TWO different ways, and you must handle both:
+// No token is attached and none is needed: the catalogue is what a visitor sees
+// before they have an account, and the function behind this URL calls no
+// requireAuth(). Reads are public; writes are not.
 //
-//   1. A *query* error — bad column name, a missing GRANT, an RLS policy
-//      refusing you. The promise RESOLVES and the problem is reported in the
-//      `error` field of `{ data, error }`. neon-js does not throw for these.
-//   2. A *network* error — a typo in VITE_NEON_DATA_API_URL, DNS failure, an
-//      offline laptop. The promise REJECTS, so `error` is never even read.
-//
-// Handle only the first and one typo in .env.local leaves the UI stuck on the
-// loading skeleton forever. The `finally` block guarantees the spinner stops.
+// Compare this with src/data/courses.js, which Topics 1-4 rendered from. The
+// components downstream cannot tell the difference — same array, same fields.
+// The only new thing is that the data now ARRIVES OVER A NETWORK, and a network
+// can be slow (hence `loading`) or fail (hence `error`). Every remote read in a
+// real app needs all three states, and forgetting one is what makes UIs feel broken.
 export function useCourses() {
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -25,16 +22,19 @@ export function useCourses() {
 
     async function load() {
       try {
-        const { data, error } = await neon.from('courses').select('*').order('id')
+        // api.get() throws on a network failure AND on any non-2xx response, so
+        // a single catch covers both. Raw fetch() does NOT do the second part:
+        // it happily resolves a 500, which is how an error payload ends up being
+        // rendered as though it were data. Our wrapper checks res.ok for us.
+        const data = await api.get('/courses')
         if (!active) return
-        // Turn a query error into a thrown one so both failure modes land in the
-        // same `catch`, and `error` is always a string the UI can render.
-        if (error) throw new Error(error.message)
         setCourses(data)
         setError(null)
       } catch (err) {
         if (active) setError(err.message)
       } finally {
+        // Without a `finally`, one failed request leaves the UI stuck on its
+        // loading skeleton forever.
         if (active) setLoading(false)
       }
     }

@@ -1,10 +1,10 @@
 import CourseCard from './CourseCard'
 
-// CourseGrid forwards the cart data down to each card. It is a pass-through:
+// CourseGrid forwards the shortlist data down to each card. It is a pass-through:
 // notice how many props it has to carry just to reach the cards. That "prop
 // drilling" is the pain Context will remove in Lab 4.4.
-export default function CourseGrid({ courses, cart, onEnroll, onRemove }) {
-  if (courses.length === 0) {
+export default function CourseGrid({ courses, items, onAdd, onRemove }) {
+  if (!courses.length) {
     return <p className="muted">No courses match your search.</p>
   }
 
@@ -14,8 +14,8 @@ export default function CourseGrid({ courses, cart, onEnroll, onRemove }) {
         <CourseCard
           key={course.id}
           course={course}
-          enrolled={cart.includes(course.id)}
-          onEnroll={onEnroll}
+          enrolled={items.some((c) => c.id === course.id)}
+          onAdd={onAdd}
           onRemove={onRemove}
         />
       ))}

@@ -13,29 +13,31 @@ export default function EnrollmentList({ enrollments, onUpdateStatus, onRemove }
   }
 
   return (
-    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '1rem' }}>
+    <ul className="stack">
       {enrollments.map((e) => (
-        <li key={e.id} className="card">
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <div>
-              <h3 style={{ margin: 0 }}>
-                {e.courses?.emoji} {e.courses?.title ?? 'Course'}
-              </h3>
-              <span className="badge">{e.status}</span>
-            </div>
-            <div className="row" style={{ gap: '0.5rem' }}>
-              {e.status !== 'completed' && (
-                <button
-                  className="secondary"
-                  onClick={() => onUpdateStatus(e.id, 'completed')}
-                >
-                  Mark complete
-                </button>
-              )}
-              <button className="secondary" onClick={() => onRemove(e.id)}>
-                Remove
+        <li key={e.id} className="panel row row--between">
+          <div>
+            <h3>
+              {e.courses?.emoji} {e.courses?.title ?? 'Course'}
+            </h3>
+            <span className="badge">{e.status}</span>
+          </div>
+
+          <div className="row">
+            {e.status !== 'completed' && (
+              <button
+                className="btn btn--sm btn--quiet"
+                onClick={() => onUpdateStatus(e.id, 'completed')}
+              >
+                Mark complete
               </button>
-            </div>
+            )}
+            <button
+              className="btn btn--sm btn--quiet"
+              onClick={() => onRemove(e.id)}
+            >
+              Remove
+            </button>
           </div>
         </li>
       ))}

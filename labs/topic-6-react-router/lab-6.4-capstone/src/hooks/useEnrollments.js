@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback } from 'react'
-import { neon } from '../lib/neon'
+import { api } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
 
-// The dashboard's data layer: read the signed-in user's enrollments (joined to
+// The dashboard's data layer: read the signed-in student's enrolments (joined to
 // their course) and create / update / delete them.
 //
-// RLS on the enrollments table is what actually scopes these queries to the
-// current user — the client-side `user` check below only avoids firing a query
-// we already know will come back empty. Notice that `select('*')` has no
-// `.eq('user_id', ...)` filter anywhere: it does not need one. Postgres removes
-// every row that fails `auth.user_id() = user_id` before it is ever sent.
+// LOOK AT WHAT IS MISSING FROM EVERY CALL BELOW: a user id. We never send one.
+// GET /api/enrollments does not take a "whose?" parameter, and the enroll() body
+// is just { courseId }. The server reads the user id out of the verified JWT and
+// puts it in the SQL itself (`where user_id = ${userId}`).
+//
+// That is the whole security model in one sentence: the browser says WHAT it
+// wants, the server decides WHO is asking. If this hook could pass a user id,
+// then so could anyone with curl — and they would pass yours.
 export function useEnrollments() {
   const { user } = useAuth()
   const [enrollments, setEnrollments] = useState([])
@@ -17,6 +20,9 @@ export function useEnrollments() {
   const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
+    // A signed-out visitor has no token, so this request would come back 401.
+    // Skipping it is just politeness to the network — the server would refuse
+    // anyway. This check is NOT what keeps the data private.
     if (!user) {
       setEnrollments([])
       setLoading(false)
@@ -24,14 +30,7 @@ export function useEnrollments() {
     }
     setLoading(true)
     try {
-      // `courses(*)` is a PostgREST embed. It works because enrollments.course_id
-      // has a foreign key to courses.id — that FK is what tells the Data API how
-      // the two tables join.
-      const { data, error } = await neon
-        .from('enrollments')
-        .select('*, courses(*)')
-        .order('created_at', { ascending: false })
-      if (error) throw new Error(error.message)
+      const data = await api.get('/enrollments')
       setEnrollments(data)
       setError(null)
     } catch (err) {
@@ -45,25 +44,19 @@ export function useEnrollments() {
     load()
   }, [load])
 
-  // We never send user_id. The column defaults to auth.user_id(), so Postgres
-  // stamps it from the verified JWT — a client cannot enroll on someone's behalf.
+  // POST /api/enrollments { courseId } — the course is ours to choose, the user
+  // is not. The API returns 409 if we are already enrolled (the DB's
+  // `unique (user_id, course_id)` constraint is what guarantees that, so two
+  // fast clicks still cannot create two rows).
   async function enroll(courseId, notes = '') {
-    const { data, error } = await neon
-      .from('enrollments')
-      .insert({ course_id: courseId, status: 'active', notes })
-      .select('*, courses(*)')
-      .single()
-
-    if (error) {
-      // 23505 = unique_violation, from `unique (user_id, course_id)`.
-      // That means "already enrolled" — handle it, don't show a raw DB error.
-      if (error.code === '23505') {
-        return { error: { message: 'You are already enrolled in this course.' } }
-      }
-      return { error }
+    try {
+      const created = await api.post('/enrollments', { courseId, notes })
+      setEnrollments((prev) => [created, ...prev])
+      return { data: created }
+    } catch (err) {
+      // The components expect { error: { message } } and never a throw.
+      return { error: { message: err.message } }
     }
-    setEnrollments((prev) => [data, ...prev])
-    return { data }
   }
 
   async function updateStatus(id, status) {
@@ -71,29 +64,29 @@ export function useEnrollments() {
     const previous = enrollments
     setEnrollments((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)))
 
-    // The .eq('id', id) is NOT optional. An update() with no filter rewrites
-    // every row RLS lets you touch — here, all of your own enrollments.
-    const { error } = await neon.from('enrollments').update({ status }).eq('id', id)
-
-    if (error) {
+    try {
+      await api.patch(`/enrollments/${id}`, { status })
+      return {}
+    } catch (err) {
       setEnrollments(previous) // Server disagreed — roll the UI back.
-      return { error }
+      return { error: { message: err.message } }
     }
-    return {}
   }
 
   async function remove(id) {
     const previous = enrollments
     setEnrollments((prev) => prev.filter((e) => e.id !== id))
 
-    // Same warning: delete() with no filter empties every row you may touch.
-    const { error } = await neon.from('enrollments').delete().eq('id', id)
-
-    if (error) {
+    // DELETE /api/enrollments/:id. The id in the URL says WHICH row; the token
+    // says WHOSE. The server ANDs them together in the WHERE clause, so passing
+    // somebody else's id here just gets a 404 — try it in devtools.
+    try {
+      await api.del(`/enrollments/${id}`)
+      return {}
+    } catch (err) {
       setEnrollments(previous)
-      return { error }
+      return { error: { message: err.message } }
     }
-    return {}
   }
 
   return { enrollments, loading, error, enroll, updateStatus, remove, reload: load }

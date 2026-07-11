@@ -15,8 +15,8 @@ export default function RenderCounter() {
     <span className="badge" title="A ref survives renders but never causes one">
       renders: {renders.current}
       <button
-        className="secondary"
-        style={{ marginLeft: '0.5rem', padding: '0.1rem 0.5rem' }}
+        className="btn btn--sm btn--quiet"
+        style={{ marginLeft: '0.5rem' }}
         onClick={() => forceRender((n) => n + 1)}
       >
         re-render

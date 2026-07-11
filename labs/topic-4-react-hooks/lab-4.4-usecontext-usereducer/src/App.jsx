@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { courses, categories } from './data/courses'
+import { courses } from './data/courses'
 import { useCart } from './context/CartContext'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Footer from './components/Footer'
-import Section from './components/Section'
 import SearchBar from './components/SearchBar'
 import CategoryFilter from './components/CategoryFilter'
 import CourseGrid from './components/CourseGrid'
@@ -12,74 +11,73 @@ import CartSummary from './components/CartSummary'
 import RenderCounter from './components/RenderCounter'
 
 export default function App() {
-  const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
 
-  // The cart no longer lives in App — it lives in CartContext. App reads only
-  // what it needs (the count, for the tab title) and passes NOTHING cart-related
-  // down to CourseGrid. That is the prop drilling Context just deleted.
-  const { cart } = useCart()
+  // The shortlist no longer lives in App — it lives in CartContext. App reads only
+  // what it needs (the count, for the tab title) and passes NOTHING shortlist-
+  // related down to CourseGrid. That is the prop drilling Context just deleted.
+  const { count } = useCart()
 
-  const searchRef = useRef(null)
-  const gridRef = useRef(null)
-
-  useEffect(() => {
-    document.title = cart.length
-      ? `SkillForge (${cart.length})`
-      : 'SkillForge Academy'
-  }, [cart])
+  const searchInput = useRef(null)
+  const coursesRef = useRef(null)
 
   useEffect(() => {
-    searchRef.current?.focus()
+    document.title = count ? `Cook & Bake (${count})` : 'Cook & Bake Academy'
+  }, [count])
+
+  useEffect(() => {
+    searchInput.current?.focus()
   }, [])
 
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === '/' && document.activeElement !== searchRef.current) {
-        event.preventDefault()
-        searchRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  const visible = courses.filter((course) => {
-    const matchesCategory = category === 'All' || course.category === category
-    const matchesSearch = course.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    return matchesCategory && matchesSearch
+  const needle = query.toLowerCase()
+  const visible = courses.filter((c) => {
+    const matchesCategory = category === 'All' || c.category === category
+    const matchesQuery =
+      !needle ||
+      c.title.toLowerCase().includes(needle) ||
+      c.summary.toLowerCase().includes(needle) ||
+      c.code.toLowerCase().includes(needle)
+    return matchesCategory && matchesQuery
   })
 
-  function scrollToCourses() {
-    gridRef.current?.scrollIntoView({ behavior: 'smooth' })
+  const selectCategory = (cat) => {
+    setCategory(cat)
+    searchInput.current?.focus()
+  }
+
+  const scrollToCourses = () => {
+    coursesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
     <>
       <Navbar />
       <Hero />
-      <Section id="courses" title="Browse courses">
-        <div style={{ display: 'grid', gap: '0.75rem', marginBottom: '1.25rem' }}>
-          <SearchBar ref={searchRef} value={search} onChange={setSearch} />
-          <CategoryFilter
-            categories={categories}
-            active={category}
-            onChange={setCategory}
-          />
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <button className="secondary" onClick={scrollToCourses}>
-              Browse courses ↓
-            </button>
-            <RenderCounter />
-          </div>
+
+      <p className="narrow" style={{ textAlign: 'center' }}>
+        <button className="btn btn--ghost btn--lg" onClick={scrollToCourses}>
+          Browse courses ↓
+        </button>
+      </p>
+
+      <section ref={coursesRef} className="section" id="courses">
+        <div className="section__head">
+          <p className="eyebrow">Our programmes</p>
+          <h2>All courses</h2>
+          <RenderCounter />
         </div>
 
-        <CartSummary courses={courses} />
+        <div className="toolbar">
+          <SearchBar value={query} onChange={setQuery} inputRef={searchInput} />
+          <CategoryFilter value={category} onChange={selectCategory} />
+        </div>
 
-        <CourseGrid ref={gridRef} courses={visible} />
-      </Section>
+        {/* No shortlist props threaded through — the cards read the cart directly. */}
+        <CartSummary />
+        <CourseGrid courses={visible} />
+      </section>
+
       <Footer />
     </>
   )

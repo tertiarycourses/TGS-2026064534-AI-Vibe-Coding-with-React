@@ -4,7 +4,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage'
 const CartContext = createContext(null)
 
 export function CartProvider({ children }) {
-  // Persisted so a refresh doesn't empty the cart.
+  // Persisted so a refresh doesn't empty the basket.
   const [items, setItems] = useLocalStorage('cart', [])
 
   const addItem = (course) =>
@@ -14,7 +14,7 @@ export function CartProvider({ children }) {
   const removeItem = (id) => setItems((prev) => prev.filter((c) => c.id !== id))
   const clear = () => setItems([])
 
-  const total = items.reduce((sum, c) => sum + Number(c.price), 0)
+  const total = items.reduce((sum, c) => sum + Number(c.fee), 0)
 
   const value = { items, addItem, removeItem, clear, total, count: items.length }
 

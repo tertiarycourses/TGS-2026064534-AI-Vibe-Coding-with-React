@@ -1,53 +1,45 @@
 import { useCart } from '../context/CartContext'
 import Countdown from './Countdown'
 
-// No cart / onRemove props anymore — CartSummary pulls what it needs from Context.
-// The count and total are still derived during render from the shared cart.
-export default function CartSummary({ courses }) {
-  const { cart, remove, clear } = useCart()
-  const enrolled = courses.filter((course) => cart.includes(course.id))
-  const total = enrolled.reduce((sum, course) => sum + course.price, 0)
+// No items / onRemove props anymore — CartSummary pulls what it needs straight
+// from Context. The total comes from the shared cart too.
+export default function CartSummary() {
+  const { items, removeItem, clear, total } = useCart()
 
-  if (enrolled.length === 0) {
-    return (
-      <p className="muted" style={{ marginBottom: '1.25rem' }}>
-        Your cart is empty — enroll in a course to get started.
-      </p>
-    )
-  }
+  if (!items.length) return null
 
   return (
-    <div className="card" style={{ marginBottom: '1.25rem' }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>
-          {enrolled.length} course{enrolled.length > 1 ? 's' : ''} in your cart
-        </strong>
-        <strong>SGD {total}</strong>
-      </div>
+    <aside className="panel">
+      <h3>Your shortlist</h3>
 
-      <ul style={{ listStyle: 'none', margin: '0.75rem 0 0', padding: 0 }}>
-        {enrolled.map((course) => (
-          <li
-            key={course.id}
-            className="row"
-            style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}
-          >
+      <ul className="stack stack--tight">
+        {items.map((c) => (
+          <li key={c.id} className="row row--between">
             <span>
-              {course.emoji} {course.title}
+              {c.emoji} {c.title}
             </span>
-            <button className="secondary" onClick={() => remove(course.id)}>
-              Remove
-            </button>
+            <span className="row">
+              <span className="muted">S${c.fee}</span>
+              <button
+                className="btn btn--sm btn--quiet"
+                onClick={() => removeItem(c.id)}
+                aria-label={`Remove ${c.title}`}
+              >
+                ✕
+              </button>
+            </span>
           </li>
         ))}
       </ul>
 
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <Countdown hours={24} />
-        <button className="secondary" onClick={clear}>
-          Clear cart
+      <div className="row row--between">
+        <strong>Total: S${total}</strong>
+        <button className="btn btn--sm btn--quiet" onClick={clear}>
+          Clear
         </button>
       </div>
-    </div>
+
+      <Countdown hours={72} />
+    </aside>
   )
 }

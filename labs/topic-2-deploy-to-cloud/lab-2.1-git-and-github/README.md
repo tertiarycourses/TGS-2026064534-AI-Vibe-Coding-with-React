@@ -1,13 +1,13 @@
 # Lab 2.1 — Git and GitHub
 
-> **Topic 2** · ~35 min · Builds on Lab 1.x (your finished SkillForge landing page)
+> **Topic 2** · ~35 min · Builds on Lab 1.x (your finished Cook & Bake Academy landing page)
 
 ### 📖 The build so far
-By the end of the last lab, SkillForge was a complete landing page living only on your laptop. **In this lab you add:** version control — you initialise Git, make your first commits and push the project to a GitHub repository. By the end you'll have SkillForge safely versioned and hosted on GitHub.
+By the end of the last lab, Cook & Bake Academy was a complete landing page living only on your laptop. **In this lab you add:** version control — you initialise Git, make your first commits and push the project to a GitHub repository. By the end you'll have Cook & Bake Academy safely versioned and hosted on GitHub.
 
 ## What you will build
 
-You will put your SkillForge project under version control with Git, write a
+You will put your `cookbake` project under version control with Git, write a
 `.gitignore` that keeps dependencies, build output, and secrets out of history,
 make your first commit, and push the whole project up to a new GitHub repository.
 By the end you will have a URL you can share and a safety net that makes the rest
@@ -26,11 +26,11 @@ of this course — including letting an AI agent rewrite your code — safe to d
 
 ## Before you start
 
-You need the finished project from Topic 1 in `skillforge/`. Open a terminal
+You need the finished project from Topic 1 in `cookbake/`. Open a terminal
 **inside that folder** — every command below runs from there:
 
 ```bash
-cd skillforge
+cd cookbake
 ```
 
 Check you have the tools:
@@ -81,7 +81,7 @@ Git lists everything in the folder as **untracked**, including `node_modules/`
 
 ## Step 3 — Write `.gitignore`
 
-Create a file named `.gitignore` in the root of `skillforge/`. Copy the version
+Create a file named `.gitignore` in the root of `cookbake/`. Copy the version
 in this lab folder (`labs/topic-2-deploy-to-cloud/lab-2.1-git-and-github/.gitignore`):
 
 ```bash
@@ -89,16 +89,17 @@ cp ../labs/topic-2-deploy-to-cloud/lab-2.1-git-and-github/.gitignore .gitignore
 ```
 
 > Adjust the `../` if your `labs/` folder sits somewhere else relative to
-> `skillforge/`. The Vite scaffold already ships a `.gitignore`; this one is the
+> `cookbake/`. The Vite scaffold already ships a `.gitignore`; this one is the
 > same idea with clearer comments — overwrite it.
 
-The three categories that matter most, and **why each is excluded**:
+The four categories that matter most, and **why each is excluded**:
 
 | Ignored | Why it must never be committed |
 |---|---|
 | `node_modules` | Reinstallable from `package.json` + `package-lock.json`. It is hundreds of MB of machine-specific files. Committing it bloats the repo and causes endless merge conflicts. |
 | `dist` (and `dist-ssr`) | Build **output**. It is generated from your source by `npm run build`. Committing generated files means they drift out of sync with the source they came from. The cloud rebuilds it fresh (Lab 2.2). |
-| `.env` / `.env.local` / `*.local` | **Secrets.** Your Neon database connection string (`DATABASE_URL`, Topic 5) lives here. A secret pushed to a public repo is a secret that has been leaked — bots scrape GitHub for exactly this within minutes. Once a secret is in history, deleting the file later does **not** remove it from past commits. |
+| `.env` / `.env.local` / `.env.*.local` / `*.local` | **Secrets.** From Topic 5, your Neon connection string (`DATABASE_URL`) and your token signing key (`JWT_SECRET`) live here. A secret pushed to a public repo is a secret that has been leaked — bots scrape GitHub for exactly this within minutes. Once a secret is in history, deleting the file later does **not** remove it from past commits. |
+| `.vercel` | The local link Vercel writes when you run `vercel link` / `vercel dev` (Topic 5). Machine-specific project metadata; nobody else needs it. |
 
 Now re-run `git status`. `node_modules/` and any `.env.local` should be gone
 from the list. If they are still there, you edited the wrong file or added a typo.
@@ -107,7 +108,7 @@ from the list. If they are still there, you edited the wrong file or added a typ
 
 ```bash
 git add .
-git commit -m "Initial commit: SkillForge landing page"
+git commit -m "Initial commit: Cook & Bake Academy landing page"
 ```
 
 `git add .` **stages** every tracked, non-ignored file — marks it for the next
@@ -120,8 +121,8 @@ A good message says **why**, in the imperative mood ("Add", "Fix", "Refactor"),
 as if completing the sentence *"This commit will…"*.
 
 ```
-Good:  Add category filter to course grid
-Good:  Fix price formatting for free courses
+Good:  Add Bakery/Cooking category filter to the course grid
+Good:  Fix S$ price formatting on the course card
 Bad:   stuff
 Bad:   asdasd
 Bad:   fixed it finally!!!
@@ -138,7 +139,7 @@ vibe-coding workflow you are about to learn.
 
 ```bash
 gh auth login          # one time, if you have not already
-gh repo create skillforge --public --source=. --remote=origin --push
+gh repo create cookbake --public --source=. --remote=origin --push
 ```
 
 That one command creates the repo on GitHub, wires it up as your `origin`
@@ -147,14 +148,14 @@ remote, and pushes `main` — all at once. Skip to **Step 6**.
 ### 5b — With the GitHub website (no CLI)
 
 1. Go to <https://github.com/new>.
-2. Repository name: `skillforge`. Visibility: **Public**. Do **not** tick
+2. Repository name: `cookbake`. Visibility: **Public**. Do **not** tick
    "Add a README", ".gitignore", or "license" — your local repo already has
    files, and pre-filling would cause a conflict on the first push.
 3. Click **Create repository**. GitHub shows you an "…or push an existing
-   repository" snippet. It is the two commands below — run them in `skillforge/`:
+   repository" snippet. It is the two commands below — run them in `cookbake/`:
 
 ```bash
-git remote add origin https://github.com/<your-username>/skillforge.git
+git remote add origin https://github.com/<your-username>/cookbake.git
 git push -u origin main
 ```
 
@@ -176,13 +177,14 @@ Even a `.gitignore` is a great small task to hand to an AI agent — it knows th
 standard patterns for every framework. Use this in Claude Code / Cursor:
 
 ```text
-I have a Vite + React project (plain JavaScript, no TypeScript) that will later
-use a Neon database, with the connection string and public endpoint URLs in a
-.env.local file. Generate a .gitignore for
-it. It MUST ignore node_modules, the dist build output, and every local env file
-(.env, .env.local, *.local), plus the usual log and .DS_Store noise. Add a short
-comment above each group explaining why it is ignored. Do not ignore
-package-lock.json — that file must be committed.
+I have a Vite + React project called cookbake (plain JavaScript, no TypeScript).
+It will later be deployed on Vercel and will have serverless functions in api/
+that read server-side secrets — DATABASE_URL (a Neon Postgres connection string)
+and JWT_SECRET — from a .env.local file. Generate a .gitignore for it. It MUST
+ignore node_modules, the dist build output, every local env file (.env,
+.env.local, .env.*.local, *.local), the .vercel folder, and the usual log and
+.DS_Store noise. Add a short comment above each group explaining why it is
+ignored. Do NOT ignore package-lock.json — that file must be committed.
 ```
 
 Then compare the agent's output to the `.gitignore` in this lab. This is the
@@ -196,7 +198,7 @@ tracks. Audit it before you trust it:
 - **Nothing secret got committed.** Run `git ls-files | grep -i env` — it should
   return nothing, or only `.env.example` (a template with placeholder values,
   which is safe to commit). If `.env.local` shows up, it is now in history; you
-  must remove it *and* rotate any real keys it held.
+  must remove it *and* rotate any real credentials it held.
 - **`node_modules` is not tracked.** `git ls-files | grep node_modules` must be
   empty. If it is not, your `.gitignore` was added *after* you staged — run
   `git rm -r --cached node_modules` then commit.
@@ -204,6 +206,8 @@ tracks. Audit it before you trust it:
   return one line. It pins exact dependency versions so the cloud build matches
   your machine. AI-generated `.gitignore` files sometimes ignore it by mistake —
   a classic error; do not let it.
+- **`.vercel` is ignored.** It does not exist yet, but the rule must already be
+  there so it never sneaks in when you run `vercel dev` in Topic 5.
 - **The remote is set.** `git remote -v` shows `origin` pointing at your GitHub
   URL for both `fetch` and `push`.
 
@@ -224,10 +228,11 @@ derived from your source, so tracking it means two copies of the same truth that
 inevitably disagree. **Secrets** (`.env.local`) are the dangerous one: Git's
 permanence works against you. Deleting a leaked key file in a later commit leaves
 the key sitting in every earlier commit, still readable by anyone who clones the
-repo. The only real fix after a leak is to rewrite history *and* rotate the key
-at the provider. Far easier to never commit it — which is exactly what the
-ignore rule guarantees. The rule of thumb: **Git tracks what you author, never
-what a tool generates or what must stay private.**
+repo. **A leaked credential in git history is permanent.** The only real fix after
+a leak is to rewrite history *and* rotate the credential at the provider — reset
+the Neon database password, mint a new `JWT_SECRET`. Far easier to never commit it,
+which is exactly what the ignore rule guarantees. The rule of thumb: **Git tracks
+what you author, never what a tool generates or what must stay private.**
 
 `origin` on GitHub adds the second half of the value: a durable off-machine copy
 and a place other services can read from. In Lab 2.2, Vercel will *watch* this
@@ -239,14 +244,15 @@ deployment tool in this course plugs into.
 
 Here is why this lab comes *before* every lab where you let an AI agent touch
 your code. AI agents are fast and confident, and sometimes confidently wrong —
-they will happily rewrite a working component into a broken one. Git is what
+they will happily rewrite a working `CourseCard` into a broken one. Git is what
 makes that risk affordable:
 
 1. **Commit before you prompt.** Get to a known-good, committed state first.
 2. **Let the agent make its changes.** Prompt away.
 3. **Read the diff, do not just read the result.** `git diff` shows you *every*
    line the agent changed — including the ones it did not mention. This is how
-   you catch the subtle regression it slipped in three files over.
+   you catch the subtle regression it slipped in three files over: it "fixed" the
+   price format and quietly dropped the campus name from every card.
 4. **Keep the good, drop the bad.** Happy with everything? Commit it. Something
    broke? `git restore <file>` throws away the change to that file and snaps it
    back to your last commit — instantly, with no memory of what the agent did.
@@ -262,30 +268,31 @@ the single most important habit in this course.
 - [ ] `git log --oneline` shows your initial commit.
 - [ ] `git ls-files` lists your source but **not** `node_modules` or `.env.local`.
 - [ ] `git ls-files | grep package-lock.json` returns exactly one line.
-- [ ] Your repo is visible on github.com and shows the same files.
+- [ ] Your `cookbake` repo is visible on github.com and shows the same files.
 - [ ] `git remote -v` shows `origin` pointing at your GitHub URL.
 
 ## 🛠 Your turn
 
-1. Make a tiny visible change to `src/App.jsx` (change the page heading text).
-   Run `git diff` to see exactly what you changed, then `git restore src/App.jsx`
-   to throw the change away. Confirm the file is back to normal. You just used
-   the vibe-coding undo button on your own edit.
-2. Add a real `README.md` to the project root describing SkillForge in two
-   sentences, then commit it with a clean message. Push, and watch it render on
-   the GitHub repo home page.
+1. Make a tiny visible change to `src/App.jsx` (change the hero headline from
+   "Master the art of cooking & baking" to anything else). Run `git diff` to see
+   exactly what you changed, then `git restore src/App.jsx` to throw the change
+   away. Confirm the headline is back. You just used the vibe-coding undo button
+   on your own edit.
+2. Add a real `README.md` to the project root describing Cook & Bake Academy in
+   two sentences, then commit it with a clean message. Push, and watch it render
+   on the GitHub repo home page.
 
 ## Common errors
 
 | Error | Cause | Fix |
 |---|---|---|
-| `fatal: not a git repository` | You ran a `git` command outside a repo. | `cd` into `skillforge/`; make sure you ran `git init` there. |
+| `fatal: not a git repository` | You ran a `git` command outside a repo. | `cd` into `cookbake/`; make sure you ran `git init` there. |
 | `node_modules` shows up on GitHub | You committed before adding `.gitignore`. | `git rm -r --cached node_modules`, commit, push. The ignore rule only affects *future* staging. |
-| `.env.local` appears on GitHub | Same timing problem — secrets got committed. | `git rm --cached .env.local`, commit — **then rotate the leaked `DATABASE_URL`** in the Neon Console (reset the database password). Deleting the file does not scrub old commits. |
+| `.env.local` appears on GitHub | Same timing problem — secrets got committed. | `git rm --cached .env.local`, commit — **then rotate the leaked credentials**: reset the database password in the Neon Console and generate a new `JWT_SECRET`. Deleting the file does not scrub old commits. |
 | `remote origin already exists` | You ran `git remote add origin …` twice. | `git remote set-url origin <url>` to update it instead. |
 | `Updates were rejected … fetch first` | You ticked "Add a README" when creating the GitHub repo, so the remote has a commit yours does not. | `git pull --rebase origin main`, resolve if needed, then `git push`. Next time, create the repo empty. |
 | `Authentication failed` on push (HTTPS) | GitHub no longer accepts account passwords over HTTPS. | Use `gh auth login`, or create a Personal Access Token and use it as the password. |
 
 ---
-### ✅ SkillForge after this lab
-SkillForge is tracked in Git and pushed to a GitHub repository with a clean commit history.
+### ✅ Cook & Bake Academy after this lab
+Cook & Bake Academy is tracked in Git and pushed to a GitHub repository with a clean commit history.

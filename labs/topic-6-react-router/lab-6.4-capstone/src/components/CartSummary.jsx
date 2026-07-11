@@ -1,23 +1,26 @@
 import { useCart } from '../context/CartContext'
 
+// The shortlist a visitor builds while browsing. It reads the cart straight from
+// context, so it never needs the data passed down through the pages above it.
 export default function CartSummary() {
   const { items, removeItem, clear, total } = useCart()
 
   if (!items.length) return null
 
   return (
-    <aside className="card" style={{ marginBottom: '1rem' }}>
-      <h3>Your cart</h3>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: '0.5rem' }}>
+    <aside className="panel">
+      <h3>Your shortlist</h3>
+
+      <ul className="stack stack--tight">
         {items.map((c) => (
-          <li key={c.id} className="row" style={{ justifyContent: 'space-between' }}>
+          <li key={c.id} className="row row--between">
             <span>
               {c.emoji} {c.title}
             </span>
-            <span className="row" style={{ gap: '0.5rem' }}>
-              <span className="muted">SGD {c.price}</span>
+            <span className="row">
+              <span className="muted">S${c.fee}</span>
               <button
-                className="secondary"
+                className="btn btn--sm btn--quiet"
                 onClick={() => removeItem(c.id)}
                 aria-label={`Remove ${c.title}`}
               >
@@ -27,12 +30,10 @@ export default function CartSummary() {
           </li>
         ))}
       </ul>
-      <div
-        className="row"
-        style={{ justifyContent: 'space-between', marginTop: '0.75rem' }}
-      >
-        <strong>Total: SGD {total}</strong>
-        <button className="secondary" onClick={clear}>
+
+      <div className="row row--between">
+        <strong>Total: S${total}</strong>
+        <button className="btn btn--sm btn--quiet" onClick={clear}>
           Clear
         </button>
       </div>

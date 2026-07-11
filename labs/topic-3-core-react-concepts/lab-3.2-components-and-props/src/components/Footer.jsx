@@ -3,12 +3,9 @@ export default function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer
-      className="container muted"
-      id="about"
-      style={{ borderTop: '1px solid var(--line)', marginTop: '2rem' }}
-    >
-      <p>© {year} SkillForge Academy · Built for the WSQ Full-Stack React course.</p>
+    <footer className="footer" id="about">
+      <p>© {year} Cook &amp; Bake Academy · A demo cooking &amp; bakery training centre.</p>
+      <p className="muted">📞 +65 6888 1234 · ✉️ enrol@cookbakeacademy.sg</p>
     </footer>
   )
 }

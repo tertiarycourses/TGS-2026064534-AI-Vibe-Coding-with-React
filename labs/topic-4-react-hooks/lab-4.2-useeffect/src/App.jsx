@@ -1,81 +1,92 @@
 import { useEffect, useState } from 'react'
-import { courses, categories } from './data/courses'
+import { courses } from './data/courses'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Footer from './components/Footer'
-import Section from './components/Section'
 import SearchBar from './components/SearchBar'
 import CategoryFilter from './components/CategoryFilter'
 import CourseGrid from './components/CourseGrid'
 import CartSummary from './components/CartSummary'
 
-const CART_KEY = 'skillforge-cart'
+const CART_KEY = 'cart'
 
 export default function App() {
-  const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
 
   // Lazy initial state: this function runs ONCE, on the first render only, to
-  // restore the cart from localStorage. Without the arrow wrapper, the
+  // restore the shortlist from localStorage. Without the arrow wrapper the
   // JSON.parse would run on every single render and be thrown away.
-  const [cart, setCart] = useState(() => {
+  const [items, setItems] = useState(() => {
     const saved = localStorage.getItem(CART_KEY)
     return saved ? JSON.parse(saved) : []
   })
 
-  // Effect (a): keep the browser tab title in sync with the cart count.
-  // Re-runs whenever `cart` changes because cart is in the dependency array.
+  // Effect (a): keep the browser tab title in sync with the shortlist count.
+  // Re-runs whenever `items` changes, because items is in the dependency array.
   useEffect(() => {
-    document.title = cart.length
-      ? `SkillForge (${cart.length})`
-      : 'SkillForge Academy'
-  }, [cart])
+    document.title = items.length
+      ? `Cook & Bake (${items.length})`
+      : 'Cook & Bake Academy'
+  }, [items])
 
-  // Effect (b): persist the cart. This is the write side; the lazy initial
+  // Effect (b): persist the shortlist. This is the write side; the lazy initial
   // state above is the read side. Together they survive a page refresh.
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart))
-  }, [cart])
+    localStorage.setItem(CART_KEY, JSON.stringify(items))
+  }, [items])
 
-  const visible = courses.filter((course) => {
-    const matchesCategory = category === 'All' || course.category === category
-    const matchesSearch = course.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    return matchesCategory && matchesSearch
+  const needle = query.toLowerCase()
+  const visible = courses.filter((c) => {
+    const matchesCategory = category === 'All' || c.category === category
+    const matchesQuery =
+      !needle ||
+      c.title.toLowerCase().includes(needle) ||
+      c.summary.toLowerCase().includes(needle) ||
+      c.code.toLowerCase().includes(needle)
+    return matchesCategory && matchesQuery
   })
 
-  function enroll(id) {
-    setCart((prev) => (prev.includes(id) ? prev : [...prev, id]))
+  function addItem(course) {
+    setItems((prev) =>
+      prev.some((c) => c.id === course.id) ? prev : [...prev, course],
+    )
   }
 
-  function remove(id) {
-    setCart((prev) => prev.filter((courseId) => courseId !== id))
+  function removeItem(id) {
+    setItems((prev) => prev.filter((c) => c.id !== id))
+  }
+
+  function clear() {
+    setItems([])
   }
 
   return (
     <>
       <Navbar />
       <Hero />
-      <Section id="courses" title="Browse courses">
-        <div style={{ display: 'grid', gap: '0.75rem', marginBottom: '1.25rem' }}>
-          <SearchBar value={search} onChange={setSearch} />
-          <CategoryFilter
-            categories={categories}
-            active={category}
-            onChange={setCategory}
-          />
+
+      <section className="section" id="courses">
+        <div className="section__head">
+          <p className="eyebrow">Our programmes</p>
+          <h2>All courses</h2>
         </div>
 
-        <CartSummary cart={cart} courses={courses} onRemove={remove} />
+        <div className="toolbar">
+          <SearchBar value={query} onChange={setQuery} />
+          <CategoryFilter value={category} onChange={setCategory} />
+        </div>
+
+        <CartSummary items={items} onRemove={removeItem} onClear={clear} />
 
         <CourseGrid
           courses={visible}
-          cart={cart}
-          onEnroll={enroll}
-          onRemove={remove}
+          items={items}
+          onAdd={addItem}
+          onRemove={removeItem}
         />
-      </Section>
+      </section>
+
       <Footer />
     </>
   )

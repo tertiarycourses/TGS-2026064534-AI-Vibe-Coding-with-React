@@ -4,7 +4,7 @@ export default function ProfilePage() {
   const { user, signOut } = useAuth()
 
   return (
-    <div className="card">
+    <div className="panel">
       <h3>Profile</h3>
       <p>
         <strong>Name:</strong> {user?.name}
@@ -13,14 +13,15 @@ export default function ProfilePage() {
         <strong>Email:</strong> {user?.email}
       </p>
       <p>
-        {/* This is the same value auth.user_id() returns inside your RLS
-            policies — the JWT's `sub` claim. */}
+        {/* This id is the JWT's verified `sub` claim — the value the server read
+            out of your signed token. The same id goes into every protected
+            query's `where user_id = ${...}`, which is what scopes data to you. */}
         <strong>User ID:</strong> <code>{user?.id}</code>
       </p>
       <p className="muted">
         Joined {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : '—'}
       </p>
-      <button className="secondary" onClick={signOut}>
+      <button className="btn btn--quiet" onClick={signOut}>
         Sign out
       </button>
     </div>

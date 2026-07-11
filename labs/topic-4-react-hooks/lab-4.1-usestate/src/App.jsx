@@ -1,64 +1,85 @@
 import { useState } from 'react'
-import { courses, categories } from './data/courses'
+import { courses } from './data/courses'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Footer from './components/Footer'
-import Section from './components/Section'
 import SearchBar from './components/SearchBar'
 import CategoryFilter from './components/CategoryFilter'
 import CourseGrid from './components/CourseGrid'
 import CartSummary from './components/CartSummary'
 
 export default function App() {
-  // Three independent pieces of state, each its own useState call.
-  const [search, setSearch] = useState('')
+  // Two independent pieces of UI state, each its own useState call.
+  const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
-  // The cart is an array of course ids. It lives HERE, in the closest common
-  // parent of every component that reads or changes it — that is "lifting state up".
-  const [cart, setCart] = useState([])
 
-  // Derived data: computed fresh on every render from state. No extra state needed.
-  const visible = courses.filter((course) => {
-    const matchesCategory = category === 'All' || course.category === category
-    const matchesSearch = course.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    return matchesCategory && matchesSearch
+  // The shortlist: an array of the course OBJECTS a visitor has picked. It lives
+  // HERE, in App — the closest common parent of the cards (which add / remove) and
+  // the CartSummary (which displays). That is "lifting state up".
+  const [items, setItems] = useState([])
+
+  // Derived data, not state: `visible` is recomputed on every render from
+  // `courses`, `query` and `category`. It is always in sync because it is never
+  // stored. If you can calculate it, don't put it in useState.
+  const needle = query.toLowerCase()
+  const visible = courses.filter((c) => {
+    const matchesCategory = category === 'All' || c.category === category
+    const matchesQuery =
+      !needle ||
+      c.title.toLowerCase().includes(needle) ||
+      c.summary.toLowerCase().includes(needle) ||
+      c.code.toLowerCase().includes(needle)
+    return matchesCategory && matchesQuery
   })
 
-  function enroll(id) {
-    // Immutable update: build a NEW array, never cart.push(). The updater form
-    // (prev => ...) reads the latest state, so it is safe even if called twice.
-    setCart((prev) => (prev.includes(id) ? prev : [...prev, id]))
+  function addItem(course) {
+    // Immutable update: build a NEW array. items.push(course) would mutate the
+    // SAME array (same reference), so React would see no change and skip the
+    // re-render. The updater form (prev => …) reads the latest state, so it is
+    // safe even if the setter runs twice in a row.
+    setItems((prev) =>
+      prev.some((c) => c.id === course.id) ? prev : [...prev, course],
+    )
   }
 
-  function remove(id) {
-    setCart((prev) => prev.filter((courseId) => courseId !== id))
+  function removeItem(id) {
+    setItems((prev) => prev.filter((c) => c.id !== id))
+  }
+
+  function clear() {
+    setItems([])
   }
 
   return (
     <>
       <Navbar />
       <Hero />
-      <Section id="courses" title="Browse courses">
-        <div style={{ display: 'grid', gap: '0.75rem', marginBottom: '1.25rem' }}>
-          <SearchBar value={search} onChange={setSearch} />
-          <CategoryFilter
-            categories={categories}
-            active={category}
-            onChange={setCategory}
-          />
+
+      <section className="section" id="courses">
+        <div className="section__head">
+          <p className="eyebrow">Our programmes</p>
+          <h2>All courses</h2>
+          <p className="muted">
+            {visible.length} course{visible.length === 1 ? '' : 's'} — bakery and
+            cooking, beginner to advanced.
+          </p>
         </div>
 
-        <CartSummary cart={cart} courses={courses} onRemove={remove} />
+        <div className="toolbar">
+          <SearchBar value={query} onChange={setQuery} />
+          <CategoryFilter value={category} onChange={setCategory} />
+        </div>
+
+        <CartSummary items={items} onRemove={removeItem} onClear={clear} />
 
         <CourseGrid
           courses={visible}
-          cart={cart}
-          onEnroll={enroll}
-          onRemove={remove}
+          items={items}
+          onAdd={addItem}
+          onRemove={removeItem}
         />
-      </Section>
+      </section>
+
       <Footer />
     </>
   )

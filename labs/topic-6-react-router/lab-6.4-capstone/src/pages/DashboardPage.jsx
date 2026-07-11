@@ -5,14 +5,7 @@ import { useAuth } from '../context/AuthContext'
 // A nested layout: the two tabs are relative links (no leading slash), so
 // "my-courses" resolves to /dashboard/my-courses. The active child renders in
 // this page's own <Outlet/>.
-const tabStyle = ({ isActive }) => ({
-  padding: '0.5rem 1rem',
-  borderRadius: '8px',
-  textDecoration: 'none',
-  color: isActive ? '#fff' : 'var(--brand)',
-  background: isActive ? 'var(--brand)' : 'transparent',
-  border: '1px solid var(--line)',
-})
+const tabClass = ({ isActive }) => (isActive ? 'chip is-active' : 'chip')
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -21,11 +14,11 @@ export default function DashboardPage() {
     <Section title="Your dashboard">
       <p className="muted">Signed in as {user?.email}</p>
 
-      <nav className="row" style={{ gap: '0.5rem', margin: '1rem 0' }}>
-        <NavLink to="my-courses" style={tabStyle}>
+      <nav className="filters filters--left">
+        <NavLink to="my-courses" className={tabClass}>
           My courses
         </NavLink>
-        <NavLink to="profile" style={tabStyle}>
+        <NavLink to="profile" className={tabClass}>
           Profile
         </NavLink>
       </nav>

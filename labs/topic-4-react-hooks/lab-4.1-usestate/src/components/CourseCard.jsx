@@ -1,33 +1,49 @@
-// CourseCard is "dumb": it holds no cart state of its own. It receives whether it
-// is enrolled and two callbacks, and reports clicks back up. State lives in App.
-export default function CourseCard({ course, enrolled, onEnroll, onRemove }) {
+import { campuses, courseImage } from '../data/courses'
+
+// CourseCard is "dumb": it holds no shortlist state of its own. It receives the
+// course, whether it is `enrolled` (on the shortlist), and two callbacks — then
+// reports clicks back up. State lives in App.
+//
+// In Topic 6 this whole card becomes a <Link> to the course page. For now it is a
+// plain card with an "Add to shortlist" button.
+export default function CourseCard({ course, enrolled, onAdd, onRemove }) {
+  const { title, category, level, weeks, fee, campus, image } = course
+  const isBakery = category === 'Bakery'
+
   return (
     <article className="card">
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '2rem' }}>{course.emoji}</span>
-        <span className="badge">{course.category}</span>
+      <div
+        className="card__img"
+        style={{ backgroundImage: `url('${courseImage(image)}')` }}
+      >
+        <span className="card__tag">{isBakery ? '🧁 Bakery' : '🍳 Cooking'}</span>
+        <span className="card__lvl">{level}</span>
       </div>
 
-      <h3>{course.title}</h3>
-      <p className="muted">{course.level}</p>
-      <p>{course.summary}</p>
+      <div className="card__body">
+        <h3>{title}</h3>
 
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>SGD {course.price}</strong>
-        <span className="muted">{course.hours} hours</span>
+        <div className="card__meta">
+          <span>🕒 {weeks} week{weeks > 1 ? 's' : ''}</span>
+          <span>📍 {campuses[campus].area}</span>
+        </div>
+
+        <div className="card__foot">
+          <span className="card__price">S${fee}</span>
+          {enrolled ? (
+            <button
+              className="btn btn--sm btn--quiet"
+              onClick={() => onRemove(course.id)}
+            >
+              Remove
+            </button>
+          ) : (
+            <button className="btn btn--sm" onClick={() => onAdd(course)}>
+              Add to shortlist
+            </button>
+          )}
+        </div>
       </div>
-
-      <p className="muted">
-        ⭐ {course.rating} · {course.seats} seats left
-      </p>
-
-      {enrolled ? (
-        <button className="secondary" onClick={() => onRemove(course.id)}>
-          Remove from cart
-        </button>
-      ) : (
-        <button onClick={() => onEnroll(course.id)}>Enroll</button>
-      )}
     </article>
   )
 }

@@ -1,43 +1,41 @@
-// Everything here is DERIVED from props during render — no useState, no useEffect.
-// The cart's ids plus the full course list are enough to compute the count and
-// total every time, so storing them again as state would only risk going stale.
-export default function CartSummary({ cart, courses, onRemove }) {
-  const enrolled = courses.filter((course) => cart.includes(course.id))
-  const total = enrolled.reduce((sum, course) => sum + course.price, 0)
+// Everything here is DERIVED from the items prop during render — no useState, no
+// useEffect. The list of course objects plus a reduce is enough to show the total
+// every time, so storing the total again as state would only risk it going stale.
+export default function CartSummary({ items, onRemove, onClear }) {
+  if (!items.length) return null
 
-  if (enrolled.length === 0) {
-    return (
-      <p className="muted" style={{ marginBottom: '1.25rem' }}>
-        Your cart is empty — enroll in a course to get started.
-      </p>
-    )
-  }
+  const total = items.reduce((sum, c) => sum + Number(c.fee), 0)
 
   return (
-    <div className="card" style={{ marginBottom: '1.25rem' }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>
-          {enrolled.length} course{enrolled.length > 1 ? 's' : ''} in your cart
-        </strong>
-        <strong>SGD {total}</strong>
-      </div>
+    <aside className="panel">
+      <h3>Your shortlist</h3>
 
-      <ul style={{ listStyle: 'none', margin: '0.75rem 0 0', padding: 0 }}>
-        {enrolled.map((course) => (
-          <li
-            key={course.id}
-            className="row"
-            style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}
-          >
+      <ul className="stack stack--tight">
+        {items.map((c) => (
+          <li key={c.id} className="row row--between">
             <span>
-              {course.emoji} {course.title}
+              {c.emoji} {c.title}
             </span>
-            <button className="secondary" onClick={() => onRemove(course.id)}>
-              Remove
-            </button>
+            <span className="row">
+              <span className="muted">S${c.fee}</span>
+              <button
+                className="btn btn--sm btn--quiet"
+                onClick={() => onRemove(c.id)}
+                aria-label={`Remove ${c.title}`}
+              >
+                ✕
+              </button>
+            </span>
           </li>
         ))}
       </ul>
-    </div>
+
+      <div className="row row--between">
+        <strong>Total: S${total}</strong>
+        <button className="btn btn--sm btn--quiet" onClick={onClear}>
+          Clear
+        </button>
+      </div>
+    </aside>
   )
 }

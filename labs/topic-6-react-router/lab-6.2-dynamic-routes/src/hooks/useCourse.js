@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react'
-import { neon } from '../lib/neon'
+import { api } from '../lib/api'
 
-// Loads ONE course by its slug. `.maybeSingle()` returns null (not an error)
-// when no row matches, which is exactly what we want for a real 404 page.
+// Loads ONE course from GET /api/courses/:slug.
 //
-// Like useCourses, this guards both failure modes: a query error arrives in
-// `error` on a resolved promise, while a network error rejects. See useCourses.js.
+// The interesting case is "no such course". The API answers 404 — the status
+// code IS the answer — and we translate that into `course: null` with NO error,
+// which is what makes CourseDetailPage render its proper "Course not found"
+// page. A 500, by contrast, is a real error and shows the red message.
+//
+// Two different failures, two different screens. Collapsing them into one
+// `error` state is how you end up showing "Something went wrong" to a user who
+// simply mistyped a URL.
 export function useCourse(slug) {
   const [course, setCourse] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -17,17 +22,18 @@ export function useCourse(slug) {
 
     async function load() {
       try {
-        const { data, error } = await neon
-          .from('courses')
-          .select('*')
-          .eq('slug', slug)
-          .maybeSingle()
+        const data = await api.get(`/courses/${slug}`)
         if (!active) return
-        if (error) throw new Error(error.message)
         setCourse(data)
         setError(null)
       } catch (err) {
-        if (active) setError(err.message)
+        if (!active) return
+        if (err.status === 404) {
+          setCourse(null) // a real 404, not a crash
+          setError(null)
+        } else {
+          setError(err.message)
+        }
       } finally {
         if (active) setLoading(false)
       }

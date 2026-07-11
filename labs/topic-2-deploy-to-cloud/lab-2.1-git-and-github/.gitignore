@@ -8,11 +8,16 @@ dist
 dist-ssr
 
 # --- Secrets & local env ----------------------------------------------------
-# Real API keys and passwords live here. NEVER commit this file.
+# Real passwords live here — DATABASE_URL and JWT_SECRET arrive in Topic 5.
+# NEVER commit this file. A credential in git history is permanent.
 .env
 .env.local
 .env.*.local
 *.local
+
+# --- Vercel -----------------------------------------------------------------
+# The local link to your Vercel project, written by `vercel link` / `vercel dev`.
+.vercel
 
 # --- Logs -------------------------------------------------------------------
 logs

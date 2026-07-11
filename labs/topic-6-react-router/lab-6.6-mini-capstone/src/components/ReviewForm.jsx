@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import StarRating from './StarRating'
 
-// Controlled form (Topic 3) for writing or editing your one review of a course.
-// It seeds its fields from `existing` when you already have a review, so the same
-// form does double duty for "write" and "edit".
+// A controlled form for writing or editing your one review of a course. It seeds
+// its fields from `existing` when you already have a review, so the same form
+// does double duty for "write" and "edit".
 export default function ReviewForm({ existing, onSubmit }) {
   const [rating, setRating] = useState(existing?.rating ?? 5)
   const [body, setBody] = useState(existing?.body ?? '')
@@ -20,17 +20,15 @@ export default function ReviewForm({ existing, onSubmit }) {
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form className="panel" onSubmit={handleSubmit}>
       <h3>{existing ? 'Edit your review' : 'Write a review'}</h3>
 
       <label>
         Your rating
-        <div style={{ marginTop: '0.25rem' }}>
-          <StarRating value={rating} onChange={setRating} />
-        </div>
+        <StarRating value={rating} onChange={setRating} />
       </label>
 
-      <label style={{ display: 'block', marginTop: '0.75rem' }}>
+      <label>
         Your review
         <textarea
           value={body}
@@ -39,13 +37,13 @@ export default function ReviewForm({ existing, onSubmit }) {
           minLength={1}
           maxLength={2000}
           rows={4}
-          placeholder="What did you think of this course?"
+          placeholder="How was the class? What did you bake or cook?"
         />
       </label>
 
       {error && <p className="error">{error}</p>}
 
-      <button type="submit" disabled={busy || !body.trim()} style={{ marginTop: '0.75rem' }}>
+      <button type="submit" className="btn" disabled={busy || !body.trim()}>
         {busy ? 'Saving…' : existing ? 'Update review' : 'Post review'}
       </button>
     </form>

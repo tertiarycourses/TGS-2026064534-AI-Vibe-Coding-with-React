@@ -1,93 +1,100 @@
 import CourseCard from './CourseCard'
 
 // Six cards, hand-written. Every card is the same component with a different object.
-// Notice how repetitive and error-prone this is — one typo per card, six chances to
-// get a number wrong. Lab 3.3 deletes all of this and replaces it with courses.map().
+// Notice how repetitive and error-prone this is — one typo per card, six chances to get a
+// number wrong, and only six of the twenty real courses shown. Lab 3.3 deletes all of this
+// and replaces it with courses.map() over the full catalogue in src/data/courses.js.
 export default function CourseGrid() {
   return (
     <div className="grid">
       <CourseCard
         course={{
           id: 1,
-          emoji: '⚛️',
-          title: 'React Fundamentals',
-          category: 'Frontend',
+          code: 'BAK-101',
+          slug: 'artisan-sourdough-bread-baking',
+          emoji: '🍞',
+          title: 'Artisan Sourdough Bread Baking',
+          category: 'Bakery',
           level: 'Beginner',
-          price: 480,
-          hours: 16,
-          rating: 4.8,
-          seats: 12,
-          summary: 'Components, props and state — the three ideas the whole library is built on.',
+          weeks: 4,
+          fee: 680,
+          campus: 'Bakehouse',
+          summary: 'Grow your own starter, master hydration and bake a crackling open crumb loaf.',
         }}
       />
       <CourseCard
         course={{
           id: 2,
-          emoji: '🪝',
-          title: 'Mastering React Hooks',
-          category: 'Frontend',
+          code: 'BAK-102',
+          slug: 'french-pastry-and-viennoiserie',
+          emoji: '🥐',
+          title: 'French Pastry & Viennoiserie',
+          category: 'Bakery',
           level: 'Intermediate',
-          price: 620,
-          hours: 16,
-          rating: 4.9,
-          seats: 8,
-          summary: 'useState, useEffect, useRef, useContext, useReducer and hooks you write yourself.',
-        }}
-      />
-      <CourseCard
-        course={{
-          id: 3,
-          emoji: '🗄️',
-          title: 'Full Stack with Neon',
-          category: 'Backend',
-          level: 'Intermediate',
-          price: 750,
-          hours: 24,
-          rating: 4.7,
-          seats: 15,
-          summary: 'Give your React app a real Postgres database, authentication and row-level security.',
+          weeks: 8,
+          fee: 1480,
+          campus: 'Bakehouse',
+          summary: 'Laminated dough, croissants, pain au chocolat and the classic French pastry canon.',
         }}
       />
       <CourseCard
         course={{
           id: 4,
-          emoji: '🤖',
-          title: 'Vibe Coding with AI',
-          category: 'AI',
-          level: 'Beginner',
-          price: 390,
-          hours: 8,
-          rating: 5.0,
-          seats: 20,
-          summary: 'Ship real software by prompting, reading and correcting an AI coding agent.',
-        }}
-      />
-      <CourseCard
-        course={{
-          id: 5,
-          emoji: '🧭',
-          title: 'React Router In Depth',
-          category: 'Frontend',
+          code: 'BAK-104',
+          slug: 'macaron-masterclass',
+          emoji: '🍬',
+          title: 'Macaron Masterclass',
+          category: 'Bakery',
           level: 'Intermediate',
-          price: 520,
-          hours: 12,
-          rating: 4.6,
-          seats: 10,
-          summary: 'Nested layouts, dynamic segments, search params and routes that guard themselves.',
+          weeks: 2,
+          fee: 420,
+          campus: 'Bakehouse',
+          summary: 'Perfect feet, smooth shells and ganache fillings — the meringue method demystified.',
         }}
       />
       <CourseCard
         course={{
-          id: 6,
-          emoji: '🧪',
-          title: 'Testing React Apps',
-          category: 'Quality',
-          level: 'Advanced',
-          price: 690,
-          hours: 16,
-          rating: 4.5,
-          seats: 6,
-          summary: 'Vitest and Testing Library: prove your components behave the way users expect.',
+          id: 11,
+          code: 'CUL-201',
+          slug: 'italian-cuisine-mastery',
+          emoji: '🍝',
+          title: 'Italian Cuisine Mastery',
+          category: 'Cooking',
+          level: 'Intermediate',
+          weeks: 6,
+          fee: 1180,
+          campus: 'Culinary',
+          summary: 'Fresh pasta by hand, risotto, ragù and regional classics from Naples to Milan.',
+        }}
+      />
+      <CourseCard
+        course={{
+          id: 13,
+          code: 'CUL-203',
+          slug: 'japanese-sushi-and-sashimi',
+          emoji: '🍣',
+          title: 'Japanese Sushi & Sashimi',
+          category: 'Cooking',
+          level: 'Intermediate',
+          weeks: 4,
+          fee: 980,
+          campus: 'Culinary',
+          summary: 'Shari rice, fish selection, filleting and nigiri technique from a sushi chef.',
+        }}
+      />
+      <CourseCard
+        course={{
+          id: 20,
+          code: 'CUL-210',
+          slug: 'knife-skills-and-kitchen-essentials',
+          emoji: '🔪',
+          title: 'Knife Skills & Kitchen Essentials',
+          category: 'Cooking',
+          level: 'Beginner',
+          weeks: 1,
+          fee: 160,
+          campus: 'Culinary',
+          summary: 'Grip, julienne, brunoise and honing — one week that speeds up every dish after it.',
         }}
       />
     </div>

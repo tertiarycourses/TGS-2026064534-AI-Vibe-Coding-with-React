@@ -3,8 +3,10 @@ import Section from '../components/Section'
 import EnrollButton from '../components/EnrollButton'
 import { useCourse } from '../hooks/useCourse'
 import { useCart } from '../context/CartContext'
+import { campuses, courseImage } from '../data/courses'
 
 export default function CourseDetailPage() {
+  // :slug in the route path arrives here. The URL is the input to this page.
   const { slug } = useParams()
   const navigate = useNavigate()
   const { course, loading, error } = useCourse(slug)
@@ -13,7 +15,7 @@ export default function CourseDetailPage() {
   if (loading) {
     return (
       <Section>
-        <div className="skeleton" />
+        <div className="skeleton skeleton--tall" />
       </Section>
     )
   }
@@ -26,7 +28,8 @@ export default function CourseDetailPage() {
     )
   }
 
-  // maybeSingle() returned null: no course has this slug. Render a real 404.
+  // The API answered 404, so useCourse handed back course: null (not an error).
+  // Render a real "not found" instead of crashing on course.title.
   if (!course) {
     return (
       <Section title="Course not found">
@@ -38,40 +41,52 @@ export default function CourseDetailPage() {
     )
   }
 
+  const campus = campuses[course.campus]
+
   return (
     <Section>
-      {/* -1 goes back to wherever the user came from — no hardcoded path. */}
-      <button className="secondary" onClick={() => navigate(-1)}>
+      {/* -1 goes back to wherever the visitor came from — no hardcoded path. */}
+      <button className="btn btn--sm btn--quiet" onClick={() => navigate(-1)}>
         ← Back
       </button>
 
-      <div className="card" style={{ marginTop: '1rem' }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span style={{ fontSize: '3rem' }}>{course.emoji}</span>
-          <span className="badge">{course.category}</span>
-        </div>
-
-        <h1>{course.title}</h1>
-        <p className="muted">
-          {course.level} · {course.hours} hours · ⭐ {course.rating}
-        </p>
-        <p>{course.summary}</p>
-
+      <article className="detail">
         <div
-          className="row"
-          style={{ justifyContent: 'space-between', marginTop: '1rem' }}
-        >
-          <strong>SGD {course.price}</strong>
-          <span className="muted">{course.seats} seats left</span>
-        </div>
+          className="detail__img"
+          style={{ backgroundImage: `url('${courseImage(course.image)}')` }}
+        />
 
-        <div className="row" style={{ gap: '0.75rem', marginTop: '1rem' }}>
-          <EnrollButton course={course} />
-          <button className="secondary" onClick={() => addItem(course)}>
-            Add to cart
-          </button>
+        <div className="detail__body">
+          <div className="row">
+            <span className="badge">{course.code}</span>
+            <span className="badge">
+              {course.category === 'Bakery' ? '🧁 Bakery' : '🍳 Cooking'}
+            </span>
+            <span className="badge">{course.level}</span>
+          </div>
+
+          <h1>
+            {course.emoji} {course.title}
+          </h1>
+
+          <p className="muted">
+            🕒 {course.weeks} week{course.weeks > 1 ? 's' : ''} · 📍 {campus.name}
+          </p>
+
+          <p>{course.summary}</p>
+          <p className="muted small">{campus.address}</p>
+
+          <div className="detail__foot">
+            <span className="card__price">S${course.fee}</span>
+            <div className="row">
+              <EnrollButton course={course} />
+              <button className="btn btn--quiet" onClick={() => addItem(course)}>
+                Add to shortlist
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      </article>
     </Section>
   )
 }

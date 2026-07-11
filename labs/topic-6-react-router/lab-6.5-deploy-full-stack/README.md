@@ -3,222 +3,201 @@
 > **Topic 6** · ~60 min · Builds on Lab 6.4 · The final lab
 
 ### 📖 The build so far
-By the end of the last lab, the complete SkillForge ran on your laptop against a dev database. **In this lab you add:** a production deployment — the front-end on Vercel, a production Neon branch with the schema and GRANTs, working auth, and a correct CORS allow-list. By the end you'll have the full-stack SkillForge live on the public internet.
+By the end of the last lab, the complete Cook & Bake Academy ran on your laptop against a dev database — React on Vite, the `api/` serverless functions, and Neon Postgres. **In this lab you add:** a production deployment — the whole three-tier app on Vercel, a production Neon database with the schema, working auth, and server-side secrets that never reach the browser. By the end you'll have the full-stack Cook & Bake Academy live on the public internet at a `*.vercel.app` URL.
 
 ## What you will build
 
-You will take the assembled SkillForge app from Lab 6.4 and put it on the public
-internet: a production **Vercel** deployment backed by a production **Neon**
-database branch, with working auth, working deep links, and a clean security
-posture. Back in Lab 2.2 you deployed a static page; this app is different — it
-has a database and user accounts — so deployment now means three moving parts
-staying in sync: the built front-end on Vercel, the Postgres schema on a Neon
-branch, and the CORS allow-list that lets the two talk.
+You will take the assembled Cook & Bake Academy app from Lab 6.4 and put it on the
+public internet as **one deployment on Vercel**: the React SPA served as static
+files, the `api/` functions running as **serverless functions on the same
+domain**, and a production **Neon** Postgres database behind them. Back in Lab 2.2
+you deployed a static page; this app is different — it has a database, an API and
+user accounts — so deployment now means three tiers staying in sync:
 
-This is a **configuration lab**. It creates no React code — only a `vercel.json`
-and a series of dashboard settings. The single `vercel.json` here is the SPA
-rewrite; everything else is done in the Vercel and Neon consoles.
+```
+React (browser) --fetch--> /api/* (Vercel serverless functions) --sql--> Neon Postgres
+```
+
+Vercel serves the built front-end *and* runs the functions on the same origin, so
+the browser's relative `/api/*` calls just work in production — same-origin, no
+CORS — exactly like the dev proxy in `vite.config.js` did on your laptop.
+
+This is a **configuration lab**. It creates no React code — only the `vercel.json`
+your app already ships, plus a series of dashboard settings. Everything else is
+done in the Vercel and Neon consoles.
 
 ## Concepts you will meet
 
 | Concept | In one line |
 |---|---|
-| Build-time env vars | `VITE_*` values are baked into the bundle at build; changing one needs a **redeploy**, not a restart. |
-| SPA deep-link rewrite | `vercel.json` serves `index.html` for every path so `/courses/:slug` doesn't 404. |
-| Neon branches | A copy-on-write clone of your database — a production branch and a preview branch from one dataset. |
-| CORS allowed origins | Neon Auth only answers browsers whose origin you have allow-listed; the prod + preview domains must be added. |
-| Preview vs production | Vercel builds a throwaway URL per push; point previews at a Neon branch so they never touch prod data. |
-| Client guard ≠ security | The route guard is UX; RLS on Neon's server is the real boundary. |
+| Build-time vs server env | `VITE_*` values are baked into the public bundle at build; un-prefixed vars stay on the server and are read by `api/` via `process.env`. |
+| Serverless functions | Vercel runs each file in `api/` as its own function on the same domain — no server to manage, no CORS. |
+| SPA deep-link rewrite | `vercel.json` serves `index.html` for every non-API path so `/courses/:slug` doesn't 404 on refresh. |
+| Negative lookahead | `(?!api/)` in the rewrite excludes `/api/`, so the rewrite forwards page routes but lets API calls reach the functions. |
+| Same-origin in prod | The SPA and the functions share one domain, so relative `/api/*` fetches need no CORS — dev matches prod. |
+| Preview deployments | Vercel builds a throwaway URL per branch/PR; every push redeploys automatically. |
 
 ## Before you start
 
 You need a completed **Lab 6.4** app that runs locally: `npm run build` is clean,
-the smoke test passes against your Neon project, and `vercel.json` sits at
-`skillforge/vercel.json`. You also need:
+the two-terminal dev setup works against your Neon database, and `vercel.json` sits
+at `cookbake/vercel.json`. You also need:
 
 - the project pushed to a **GitHub** repo,
 - a **Vercel** account (free Hobby tier is enough),
-- your **Neon** project from Topic 5.
+- your **Neon** project from `topic-5-backend-api`, with its connection string.
 
 Copy this lab's `vercel.json` to your app root (it is identical to Lab 6.4's — the
 lab repeats it so 6.5 is self-contained):
 
 ```bash
-cp labs/topic-6-react-router/lab-6.5-deploy-full-stack/vercel.json skillforge/vercel.json
+cp labs/topic-6-react-router/lab-6.5-deploy-full-stack/vercel.json cookbake/vercel.json
 ```
-
-> **Pin the beta before class.** `@neondatabase/neon-js` is a **beta** package
-> (`0.6.x`). A caret range like `^0.6.2-beta` can pull a newer beta with breaking
-> changes mid-course. Before a class, pin the exact version in
-> `skillforge/package.json` (drop the `^`, e.g. `"@neondatabase/neon-js":
-> "0.6.2-beta"`) and commit the lockfile, so every learner and the Vercel build
-> resolve the same code.
 
 ---
 
 ## What Lab 2.2 did, and what is different now
 
-In **Lab 2.2** you deployed a **static** SkillForge landing page. The whole app
-was HTML, CSS and a little JS; the host had one job — serve those files. There was
-no server-side anything, no database, no secrets, no per-user state. Deployment
-was "upload the folder."
+In **Lab 2.2** you deployed a **static** Cook & Bake Academy landing page. The
+whole app was HTML, CSS and a little JS; the host had one job — serve those files.
+There was no server-side anything, no database, no secrets, no per-user state.
+Deployment was "upload the folder."
 
 This app is a **full-stack** app now, and two things changed:
 
-1. **It has a database and auth.** The front-end is still static files served by
-   Vercel, but at runtime the browser talks to **Neon** — the Data API for
-   `courses`/`enrollments`, and Neon Auth for sign-in. That means deployment is
-   not done when the files are uploaded; the deployed origin also has to be
-   *allowed to talk to Neon*, and the database it talks to has to have the schema.
+1. **It has an API and a database.** The front-end is still static files served by
+   Vercel, but it now fetches its own `/api/*` routes, and those functions talk to
+   **Neon**. The browser never touches Postgres — it only ever calls your own API.
+   That means deployment isn't done when the files are uploaded: the functions have
+   to run, and the database they talk to has to have the schema.
 
-2. **It has configuration that differs per environment.** Which Neon endpoints the
-   app uses comes from `VITE_NEON_DATA_API_URL` and `VITE_NEON_AUTH_URL`. Locally
-   those live in `.env.local`; in production they must be set in Vercel. Get them
-   wrong and the app builds fine but is wired to nothing.
+2. **It has server-side secrets.** The API reads `DATABASE_URL` and `JWT_SECRET`
+   from `process.env`. Locally those live in `.env.local`; in production they must
+   be set in Vercel — and they must **not** have a `VITE_` prefix, or Vite would
+   compile them into the public bundle. Get this wrong and you ship your database
+   password to every visitor.
 
-The SPA-rewrite lesson from Lab 2.2/2.3 still applies (Step 6). Everything else is
-new because the app grew a back end.
+The SPA-rewrite lesson from Lab 2.2/2.3 still applies (Step 5), but it now has a
+twist — it must *not* swallow the `/api/*` routes. Everything else is new because
+the app grew a back end.
 
 ---
 
-## Step 1 — Confirm a production Neon branch
+## Step 1 — Provision a production Neon database
 
-Open the Neon Console → your project → **Branches**. Neon gives every project a
-default branch (usually `main` or `production`). A Neon **branch** is a
-copy-on-write clone: it shares the parent's data instantly and only stores what
-you change, so branching is cheap and fast.
+Open the Neon Console → your project → **Connect** and copy the connection string
+(it looks like `postgresql://USER:PASSWORD@ep-….neon.tech/neondb?sslmode=require`).
+This is your production `DATABASE_URL`. It is the same **kind** of string you used
+in `.env.local` for Lab 6.4, just pointing at the database you want to be live.
 
-Decide which branch is **production** — the one your live Vercel site will use.
-Most people keep the default branch as production. Note its **Data API URL** and
-**Auth URL** (Console → Data API / Auth for *that branch*); you will paste them
-into Vercel in Step 5. Branch-specific endpoints matter: a URL from the wrong
-branch points your live app at the wrong data.
+You can use your existing Neon project. If you want production data kept separate
+from your local experiments, create a second Neon project (or database) for
+production and copy *its* connection string instead. Either way, keep this string
+secret — it carries the password with full read **and** write access.
 
-## Step 2 — Run the schema against the production branch
+## Step 2 — Run the schema against the production database
 
-A branch created **before** you ran `neon/schema.sql` does **not** have your
-tables, GRANTs or policies — copy-on-write copies the data that existed at branch
-time, not migrations you run later on a sibling branch. So run the migration
-explicitly on production:
+A fresh database has **no tables**. Run the migration once against production, from
+your machine, using the production connection string:
 
-1. In the SQL Editor, select the **production branch** in the branch dropdown.
-2. Paste `neon/schema.sql` and Run.
-3. Verify it took, on this branch:
+```bash
+psql "$DATABASE_URL" -f neon/schema.sql
+```
+
+(`schema.sql` is re-runnable — the seed uses `on conflict (code) do nothing`, so
+running it twice is harmless.) Then verify it took:
 
 ```sql
 -- tables exist
 select tablename from pg_tables where schemaname = 'public';
--- the anonymous read grant exists (no rows here => broken catalogue in prod)
-select grantee, privilege_type from information_schema.role_table_grants
-  where table_name = 'courses';
--- the RLS policies exist
-select tablename, policyname from pg_policies where schemaname = 'public';
+-- the 20 courses seeded
+select count(*) from courses;   -- expect 20
 ```
 
-If `courses` has no `SELECT` grant to `anonymous`, your production catalogue will
-be empty even though it works locally — because RLS narrows privileges, it never
-grants them.
+If `courses` is empty, your production catalogue will be empty even though it works
+locally — you ran the schema against a different database than the one Vercel will
+use. The `DATABASE_URL` you seed here in Step 2 **must be the same string** you
+paste into Vercel in Step 4.
 
 ## Step 3 — Import the repo into Vercel
 
 Vercel → **Add New… → Project** → import your GitHub repo.
 
-- **Root Directory:** `skillforge` (the app is not at the repo root).
+- **Root Directory:** `cookbake` (the app is not at the repo root).
 - **Framework Preset:** **Vite** (Vercel usually auto-detects it).
 - **Build Command:** `npm run build`.
 - **Output Directory:** `dist`.
 
-Do **not** deploy yet — set the env vars first (Step 5), or the first build ships
-an app wired to nothing.
+Vercel also detects the `api/` folder next to your source and runs each file in it
+as a **serverless function** on the same domain — you configure nothing for that.
+Do **not** deploy yet — set the env vars first (Step 4), or the first build ships an
+app whose API has no database and no signing key.
 
-## Step 4 — Understand the Neon–Vercel preview strategy
-
-Every time you push a branch or open a PR, Vercel builds a **preview
-deployment** at its own URL. You do **not** want previews writing to production
-data (a test sign-up or a deleted enrollment on the live DB). The clean pattern:
-
-- Point **Production** deployments at your **production Neon branch**.
-- Point **Preview** deployments at a **development / preview Neon branch** (a
-  copy-on-write clone), so experiments never touch real users' rows.
-
-The **Neon–Vercel integration** (Neon Console → Integrations → Vercel) automates
-this: it can create a fresh Neon branch per preview and inject its connection
-details. For this lab you can keep it simple — one preview branch reused for all
-previews — but set the *Preview* env vars (next step) to that branch's URLs, not
-production's.
-
-## Step 5 — Set the two env vars (Production **and** Preview)
+## Step 4 — Set the two server-side env vars
 
 Vercel → your project → **Settings → Environment Variables**. Add both:
 
-| Name | Value | Environments |
+| Name | Value | Notes |
 |---|---|---|
-| `VITE_NEON_DATA_API_URL` | production branch Data API URL | **Production** |
-| `VITE_NEON_AUTH_URL` | production branch Auth URL | **Production** |
-| `VITE_NEON_DATA_API_URL` | preview branch Data API URL | **Preview** |
-| `VITE_NEON_AUTH_URL` | preview branch Auth URL | **Preview** |
+| `DATABASE_URL` | your production Neon connection string (from Step 1) | Server-side. **No `VITE_` prefix.** |
+| `JWT_SECRET` | a long random string (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`) | Server-side. **No `VITE_` prefix.** |
 
-Only ever the two **public** URLs. **Never** add `DATABASE_URL` (the connection
-string with the password) as a `VITE_` variable — Vite would compile it straight
-into the browser bundle, and it bypasses RLS entirely.
+**Say it out loud: these are SERVER-SIDE variables, and the missing `VITE_` prefix
+is the whole point.** Vite compiles every `VITE_*` variable straight into the
+public browser bundle — so a `VITE_DATABASE_URL` would ship your database password,
+with full read and write access, to every single visitor of your site. These two
+variables have no `VITE_` prefix, so Vite never touches them; only your `api/`
+functions read them, at runtime, via `process.env.DATABASE_URL` and
+`process.env.JWT_SECRET`. The browser never sees either one.
 
-> **The classic gotcha — `VITE_` vars are baked in at BUILD time.** Unlike a
-> Node server that reads `process.env` at runtime, Vite *inlines* every `VITE_*`
-> value into the JS bundle when `npm run build` runs. So if you change one of
-> these in Vercel, the already-built deployment does **not** pick it up — you must
-> **redeploy** (Deployments → ⋯ → Redeploy). "I changed the env var and nothing
-> happened" is almost always a missing redeploy. Restarting nothing helps;
-> there is no server to restart.
+Set them for **Production** (and Preview too, if you want previews to run). Now
+trigger the first deploy (Deploy button, or push a commit).
 
-Now trigger the first deploy (Deploy button, or push a commit).
+## Step 5 — The SPA rewrite that spares the API
 
-## Step 6 — Add the SPA rewrite (deep links)
-
-`vercel.json` at `skillforge/vercel.json`:
+Your `cookbake/vercel.json` is exactly this:
 
 ```json
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
 ```
 
-This is the same lesson as Lab 2.2/2.3. On a static host the only real file is
-`index.html`; there is no file at `/courses/react-fundamentals` or
-`/dashboard/my-courses`. Without the rewrite, clicking a `<Link>` works (React
-Router handles it in memory), but **hard-refreshing or sharing a deep link asks
-the server for a file that doesn't exist → a Vercel 404.** The rewrite says "for
-any path, serve `index.html`", so the SPA boots and React Router shows the right
-page. Commit it and redeploy.
+There is one rewrite doing **two** jobs, and the regex is the whole story:
 
-## Step 7 — Allow-list the Vercel origins in Neon
+- **`destination: "/index.html"` — the SPA half.** On a static host the only real
+  file is `index.html`; there is no file at `/courses/artisan-sourdough-bread-baking`
+  or `/dashboard/my-courses`. Without a rewrite, clicking a `<Link>` works (React
+  Router handles it in memory), but **hard-refreshing or sharing a deep link asks
+  the server for a file that doesn't exist → a Vercel 404.** The rewrite says "serve
+  `index.html` for this path", so the SPA boots and React Router shows the right page.
+- **`(?!api/)` — the negative lookahead that saves the API.** `source` matches every
+  path *except* those starting with `api/`. That exclusion matters: your API routes
+  (`/api/courses`, `/api/auth/login`, …) must reach the **serverless functions**, not
+  be rewritten to `index.html`. If the rewrite were the naïve `"/(.*)"`, every
+  `/api/*` fetch would return your HTML page instead of JSON — and `await res.json()`
+  would blow up on `Unexpected token '<'`. The lookahead lets page routes fall
+  through to `index.html` while API routes fall through to the functions.
 
-This is the step that fails silently and wastes the most time. **Neon Auth
-enforces CORS.** It only answers a browser whose page origin is on its
-allow-list. Your production Vercel domain and your preview domains are **not**
-`localhost`, so until you add them, auth calls fail their preflight and every
-visitor on the live site looks **permanently signed out** — while it all still
-works on your machine.
+This is the same deep-link lesson as Lab 2.2/2.3, upgraded for a full-stack app that
+now has its own API on the same domain. Commit it and redeploy.
 
-In Neon Console → **Auth** settings → allowed / trusted origins, add:
+## Step 6 — Push, deploy, and preview
 
-- `https://your-app.vercel.app` — your production domain,
-- your custom domain, if any (`https://skillforge.com`),
-- the **preview domain pattern**, so per-PR preview URLs work too. Vercel preview
-  URLs look like `https://your-app-git-<branch>-<team>.vercel.app` (and
-  `https://your-app-<hash>-<team>.vercel.app`). Add the wildcard/pattern Neon
-  offers (e.g. `https://your-app-*.vercel.app`), or add specific preview origins
-  as you use them.
+Vercel is wired to your GitHub repo, so **every push redeploys automatically** —
+pushes to your main branch update production, and every other branch or PR gets its
+own **preview URL** at a throwaway address. This is your normal loop from now on:
+edit, commit, push, watch Vercel build.
 
-**The exact symptom if you skip this:** open the deployed site, try to sign in,
-and nothing happens; DevTools → Console shows a CORS error and DevTools → Network
-shows the request to `…/auth/get-session` failing preflight with *"No
-'Access-Control-Allow-Origin' header is present on the requested resource."* The
-UI shows you as signed out no matter how many times you log in. Add the origin,
-and it starts working immediately (no redeploy needed — this is a Neon setting,
-not a build-time value).
+Because the SPA and the functions share one origin, there is nothing else to wire:
+the browser's relative `/api/*` calls hit the functions on the same domain, so there
+is no CORS to configure — the production setup mirrors the dev proxy from
+`vite.config.js`. When the build goes green, open the deployment URL and run the
+smoke test below. The finished reference app is live at
+`https://cookbake-academy.vercel.app`.
 
 ---
 
@@ -227,127 +206,132 @@ not a build-time value).
 Deployment config is a great use of an AI agent, as long as you verify it.
 
 ```text
-I have a Vite + React SPA in the ./skillforge subfolder of my Git repo. It uses
-client-side routing (react-router-dom v7) and talks to Neon (Data API + Neon
-Auth) from the browser via two build-time env vars: VITE_NEON_DATA_API_URL and
-VITE_NEON_AUTH_URL.
+I have a full-stack app in the ./cookbake subfolder of my Git repo. It's a Vite +
+React SPA (react-router-dom v7) that fetches its own relative /api/* routes. Those
+routes are Vercel serverless functions in cookbake/api/ that talk to Neon Postgres
+with the @neondatabase/serverless driver. The API reads DATABASE_URL and JWT_SECRET
+from process.env. Deploying to Vercel:
 
-1. Write skillforge/vercel.json that rewrites ALL paths to /index.html so deep
-   links like /courses/react-fundamentals and /dashboard/my-courses don't 404 on
-   refresh. Use the vercel.json $schema.
-2. List the exact Vercel project settings for this app: Root Directory,
-   Framework Preset, Build Command, Output Directory.
-3. List every place I must set VITE_NEON_DATA_API_URL and VITE_NEON_AUTH_URL,
-   including that they are baked in at build time and require a redeploy when
-   changed, and remind me which value must NEVER be exposed to the browser.
-4. Remind me what non-Vercel configuration is required for Neon Auth to work
-   from the deployed domain.
+1. Write cookbake/vercel.json that rewrites every path EXCEPT /api/ to /index.html,
+   so deep links like /courses/artisan-sourdough-bread-baking and
+   /dashboard/my-courses don't 404 on refresh — but /api/* still reaches the
+   serverless functions and is NOT rewritten to index.html. Use the vercel.json
+   $schema and explain the (?!api/) negative lookahead.
+2. List the exact Vercel project settings: Root Directory, Framework Preset, Build
+   Command, Output Directory.
+3. List the environment variables I must set in Vercel and whether each is
+   server-side or public. Explain why DATABASE_URL and JWT_SECRET must NOT have a
+   VITE_ prefix, and what leaks if they do.
+4. Give me the one-time command to run neon/schema.sql against the production
+   database.
 
-Do not put any secret in vercel.json or in a VITE_ variable.
+Do not put any secret in vercel.json, and never suggest a VITE_ prefix for
+DATABASE_URL or JWT_SECRET.
 ```
 
-## 🔍 Verify
+## 🔍 Read what the AI wrote
 
-No app code is generated here, so audit the *configuration* instead:
+No app code is generated here, so audit the *configuration* the agent hands you:
 
-- **`vercel.json` is valid JSON** and lives at `skillforge/vercel.json` (repo
-  root of the app, next to `package.json`), not the monorepo root. Run
-  `npx vercel build` locally or just `cat skillforge/vercel.json | jq .` to prove
-  it parses.
-- **The rewrite catches everything:** `"source": "/(.*)"` → `"/index.html"`. A
-  rewrite that lists only specific paths will miss the next route you add.
-- **Root Directory is `skillforge`.** If the AI or the Vercel importer leaves it
-  at the repo root, the build won't find `package.json` and fails.
-- **Env var names are exact** (`VITE_NEON_DATA_API_URL`, `VITE_NEON_AUTH_URL`) and
-  set for **both** Production and Preview. A typo builds green and runs dead.
-- **No secret leaked:** `vercel.json` contains no URLs or keys, and no `VITE_`
-  var holds `DATABASE_URL`. AI sometimes "helpfully" suggests adding the
-  connection string — reject it.
-- **CORS is called out:** the agent must remind you to allow-list the Vercel
-  domains in Neon. If it forgets, the deploy "works" but auth is dead.
+- **The rewrite excludes the API.** The `source` must be `"/((?!api/).*)"`, not
+  `"/(.*)"`. Agents love the simpler `"/(.*)"` — but that swallows `/api/*`, and your
+  fetches start returning HTML (`Unexpected token '<'`) instead of JSON. Prove the
+  file parses: `cat cookbake/vercel.json | jq .`.
+- **No `VITE_` on the secrets.** The agent must set `DATABASE_URL` and `JWT_SECRET`
+  as plain, server-side variables. If it prefixes either with `VITE_`, or drops the
+  connection string into `vercel.json`, reject it — that publishes your database
+  password. AI sometimes "helpfully" suggests exposing the connection string; do not
+  accept it.
+- **Root Directory is `cookbake`.** If the agent or the Vercel importer leaves it at
+  the repo root, the build won't find `package.json` and fails.
+- **It says to seed production.** A correct answer reminds you to run
+  `neon/schema.sql` against the production database once, or the live catalogue is
+  empty while everything works locally.
+- **No CORS theatre.** Because the SPA and API share one origin, there is nothing to
+  allow-list. If the agent invents a CORS allow-list step for your own `/api/*`, it
+  has misread the architecture.
 
 ## 🧠 Why it works
 
-Deploying a full-stack SPA is really three independent contracts that must agree.
+Deploying this app is really three tiers that must agree, on one domain.
 
-**The build-time contract.** Vite is a bundler: when `npm run build` runs on
-Vercel, it reads every `import.meta.env.VITE_*` reference and *substitutes the
-literal value* into the output JavaScript. There is no server reading environment
-variables at request time — the front-end is plain static files. This is why the
-two Neon URLs are safe to expose (they are inlined into a public bundle by design,
-and they are public endpoints) and why `DATABASE_URL` must never be a `VITE_` var
-(it would be inlined into that same public bundle). It is also why changing an
-env var in Vercel does nothing until you **redeploy**: the old value is already
-frozen inside the last build's JavaScript. Runtime restarts are a server concept;
-a static bundle has no runtime to restart.
+**The build-time boundary.** Vite is a bundler: when `npm run build` runs on Vercel,
+it reads every `import.meta.env.VITE_*` reference and *substitutes the literal value*
+into the output JavaScript, which is then served to every browser as plain static
+files. That is exactly why the `VITE_` / no-`VITE_` split is a security boundary, not
+a style choice. `DATABASE_URL` and `JWT_SECRET` have **no** prefix, so Vite never
+sees them; they live only in the serverless runtime, where `api/_lib/db.js` reads
+`process.env.DATABASE_URL` and `api/_lib/auth.js` reads `process.env.JWT_SECRET`. A
+`VITE_DATABASE_URL` would be inlined into `dist/assets/*.js` — a public file — handing
+the password to anyone who opens DevTools. There is no server reading env vars for the
+front-end; the front-end *is* the bundle.
 
-**The routing contract.** The browser's address bar can hold any path, but a
-static host only has the files you uploaded. React Router runs entirely in the
-browser, so once the app is loaded it can render `/dashboard/my-courses` from
-memory — but the *first* request for that URL (a refresh, a shared link, a
-bookmark) goes to Vercel, which has no such file. The `vercel.json` rewrite makes
-the host answer every path with `index.html`; the app boots, reads the real path
-from `window.location`, and React Router renders the matching route. Same idea as
-the GitHub Pages 404 fallback in Lab 2.3, expressed as a Vercel rewrite.
+**The routing boundary.** The browser's address bar can hold any path, but a static
+host only has the files you uploaded. React Router runs in the browser, so once the
+app is loaded it renders `/dashboard/my-courses` from memory — but the *first* request
+for that URL (a refresh, a shared link, a bookmark) goes to Vercel, which has no such
+file. The rewrite answers every page path with `index.html`; the app boots, reads the
+real path from `window.location`, and React Router renders the matching route. The
+`(?!api/)` lookahead is what keeps this from breaking the back end: `/api/*` is
+excluded from the rewrite, so those requests fall through to the serverless functions
+and return JSON. One rule serves the SPA *and* protects the API.
 
-**The CORS contract.** A browser will not let page A's JavaScript read a response
-from origin B unless B explicitly says "A is allowed" via CORS headers. Neon Auth
-implements this as an allow-list: it returns `Access-Control-Allow-Origin` only
-for origins you have registered. `localhost:5173` works in development because you
-added it in Lab 6.4. Your Vercel production and preview domains are *different
-origins*, so they are blocked until you add them too — and the failure is
-invisible in your local testing, which is exactly why it catches people. The
-Data API calls carry your JWT and are governed by RLS on the server; the
-allow-list is the separate gate that decides whether the browser is even allowed
-to make the auth call.
+**The same-origin boundary.** In development, `vite.config.js` proxies `/api` from
+:5173 to `vercel dev` on :3000, so the browser only ever sees one origin and there is
+no CORS. In production Vercel serves the built site **and** the functions from the
+same domain, so the browser's relative `/api/courses` fetch is same-origin again —
+no CORS headers, no preflight, nothing to allow-list. Dev deliberately matches prod:
+the relative-URL fetches in `src/lib/api.js` work identically in both places precisely
+because both are one origin.
 
-**And branches keep environments apart.** A Neon branch is a copy-on-write clone
-of the database. Pointing preview deployments at a preview branch means a test
-sign-up in a PR preview writes to throwaway data, while production users are
-untouched. Because branching is instant and cheap, "a database per environment"
-stops being expensive infrastructure and becomes a dropdown.
+**And the API is the only door to the database.** The browser holds no credentials and
+never opens a socket to Postgres — it calls your `/api/*` routes, and the functions run
+parameterised SQL against Neon using a connection string that exists only in their
+environment. Even if a user edits the JavaScript in their browser, they cannot reach
+the database directly; they can only send requests to an API that sets `user_id` from a
+verified JWT and refuses to touch anyone else's rows.
 
 ## ✅ Check your work
 
-- [ ] The production site loads at your `*.vercel.app` URL and shows the course
-      catalogue (anonymous read works → GRANT + policy are present on the prod
-      branch).
-- [ ] Opening `https://your-app.vercel.app/courses/react-fundamentals` directly
-      (new tab / hard refresh) loads the page, **not** a Vercel 404.
-- [ ] You can **sign up** (with a display name) and **sign in** on the live site —
-      i.e. the Vercel origin is allow-listed in Neon.
-- [ ] After enrolling, refreshing `/dashboard/my-courses` keeps you signed in and
-      on the page.
-- [ ] Signing out returns you to a signed-out state; the catalogue on `/` still
-      renders but `/dashboard` redirects to `/login`.
-- [ ] `grep -r "postgresql://" dist/` (after `npm run build`) prints **nothing**.
+- [ ] The production site loads at your `*.vercel.app` URL and shows the 20-course
+      catalogue (so the functions reached Neon and the schema is seeded).
+- [ ] Opening `https://your-app.vercel.app/courses/artisan-sourdough-bread-baking`
+      directly (new tab / hard refresh) loads the detail page, **not** a Vercel 404.
+- [ ] `curl https://your-app.vercel.app/api/courses` returns **JSON**, not the HTML
+      of `index.html` (the `(?!api/)` lookahead is working).
+- [ ] You can **sign up** (with a display name) and **sign in** on the live site, and
+      an enrolment on a course shows up under `/dashboard/my-courses`.
+- [ ] After enrolling, refreshing `/dashboard/my-courses` keeps you signed in and on
+      the page; signed out, `/dashboard` redirects to `/login`.
+- [ ] `grep -r "postgresql://" cookbake/dist/` (after `npm run build`) prints
+      **nothing** — the connection string is not in the browser bundle.
 
 ## 🛠 Your turn
 
-1. **Prove the build-time trap.** Change `VITE_NEON_AUTH_URL` in Vercel to a
-   deliberately wrong value but **don't** redeploy. Reload the site — auth still
-   uses the old value (baked into the last build). Now redeploy and watch it
-   break. Fix it and redeploy again. You now understand "redeploy, not restart."
-2. **Set up a preview branch.** Create a Neon dev branch, install the
-   Neon–Vercel integration (or set the Preview env vars manually to that branch),
-   open a PR, and confirm the preview URL runs against the branch — sign up on the
-   preview and check the row lands in the *branch*, not production. Remember to
-   allow-list the preview origin in Neon.
+1. **Prove the build-time trap (safely).** In a throwaway local build, rename
+   `DATABASE_URL` to `VITE_DATABASE_URL` in `.env.local`, run `npm run build`, then
+   `grep -r "postgresql://" dist/assets/*.js`. Watch your password appear inside a
+   public JavaScript file — that is exactly what Vite does with any `VITE_*` value.
+   Delete that build, restore the correct name, and **never** do this to production.
+   You now understand why the prefix is a security boundary, not a naming style.
+2. **Use a preview deployment.** Create a branch, change a bit of copy (say the Hero
+   line), push it, and open the preview URL Vercel comments on your PR. Confirm it
+   builds and runs against your API. Merge to update production and watch Vercel
+   redeploy automatically.
 
 ## Production smoke test
 
 Run this against the **live** URL, in order:
 
-1. Load `/` — catalogue renders while signed out.
-2. Deep-link `/courses/react-fundamentals` in a fresh tab — the detail page loads
-   (rewrite works).
-3. **Sign up** with a real email and a display name; **sign in**.
-4. Open a course and **enroll**; it appears under `/dashboard/my-courses`.
-5. On `/dashboard/my-courses`, **refresh** — you stay signed in and on the page.
-6. **Sign out.**
-7. As a signed-out visitor, confirm `/` still shows the catalogue (anonymous
-   GRANT + policy) but you cannot see anyone's enrollments and `/dashboard`
-   redirects to `/login`.
+1. Load `/` — the 20-course catalogue renders while signed out.
+2. Deep-link `/courses/artisan-sourdough-bread-baking` in a fresh tab — the detail
+   page loads (rewrite works).
+3. Hit `/api/courses` directly — it returns JSON (the API is not rewritten away).
+4. **Sign up** with a real email and a display name; **sign in**.
+5. Open a course and **enroll**; it appears under `/dashboard/my-courses`.
+6. On `/dashboard/my-courses`, **refresh** — you stay signed in and on the page.
+7. **Sign out.** As a signed-out visitor, `/` still shows the catalogue but
+   `/dashboard` redirects to `/login`.
 
 All seven passing on the deployed URL means you have shipped a full-stack React +
 Neon app.
@@ -356,36 +340,32 @@ Neon app.
 
 Open the deployed site with DevTools open:
 
-- **Network → a Data API request** (e.g. loading `/dashboard/my-courses` while
-  signed in): expand it and confirm an **`Authorization: Bearer …`** header
-  carries your Neon Auth JWT. That token is what `auth.user_id()` reads inside
-  your RLS policies — it is why the server can trust "who is asking."
+- **Network → an API request** (e.g. loading `/dashboard/my-courses` while signed in):
+  expand it and confirm an **`Authorization: Bearer …`** header carries your JWT. The
+  `api/` function verifies that token and reads the user id from its `sub` claim — it
+  is how the server trusts "who is asking" without believing anything the browser says.
 - **No connection string in the bundle.** After `npm run build`, run
-  `grep -r "postgresql://" dist/` — it must return **nothing**. The browser only
-  ever sees the two public `VITE_NEON_*` URLs; `DATABASE_URL` never leaves your
-  server/CI.
-- **The route guard is UX, not security.** `ProtectedRoute` runs in the browser,
-  which is the user's machine — they can edit the JS and delete the guard. It only
-  decides what the UI *shows*. The real boundary is **RLS on Neon's server**:
-  those policies check `auth.user_id()` from the signed JWT (which can't be forged
-  in the browser) and refuse to return or modify another user's rows no matter
-  what the client does. Prove it: signed out, `/dashboard` redirects — but even if
-  someone bypassed that, a Data API call for `enrollments` with no JWT hits the
-  `anonymous` role, which has **no grant** on `enrollments` and **no policy**, so
-  the server returns nothing. The guard makes the app pleasant; RLS makes it safe.
+  `grep -r "postgresql://" dist/` — it must return **nothing**. The browser only ever
+  sees your own `/api/*` URLs; `DATABASE_URL` lives solely in the serverless runtime.
+- **The route guard is UX, not security.** `ProtectedRoute` runs in the browser, which
+  is the user's machine — they can edit the JS and delete the guard. It only decides
+  what the UI *shows*. The real boundary is the **API on the server**: every
+  enrollments/reviews statement carries `where … and user_id = ${userId}`, with
+  `userId` taken from the *verified* JWT (which can't be forged in the browser), so the
+  server refuses to return or modify another user's rows no matter what the client does.
+  The guard makes the app pleasant; the API makes it safe.
 
 ## Common errors
 
 | Error | Cause | Fix |
 |---|---|---|
-| Live site: "signed out" forever; Console shows a CORS error on `/auth/get-session` | The Vercel origin isn't allow-listed in Neon Auth. | Add the production **and** preview domains to Neon → Auth allowed origins. No redeploy needed. |
-| Changed an env var in Vercel, nothing changed | `VITE_*` vars are baked in at build time. | **Redeploy** (Deployments → ⋯ → Redeploy); a restart won't do it. |
-| Deep-link refresh shows a Vercel 404 | SPA rewrite missing. | Add `vercel.json` (rewrite all → `/index.html`) at `skillforge/`, redeploy. |
-| Catalogue empty in prod, fine locally | Prod Neon branch never ran the schema/GRANTs. | Run `neon/schema.sql` against the **production branch**; verify the `anonymous` SELECT grant. |
-| Build fails: can't find `package.json` | Root Directory left at repo root. | Set Vercel Root Directory to `skillforge`. |
-| Enroll/sign-in works in preview but writes show up in prod | Preview env vars point at the production branch. | Set Preview `VITE_NEON_*` to a **dev branch**'s URLs (Neon–Vercel integration). |
-| A newer beta broke the build on Vercel | `@neondatabase/neon-js` caret range pulled a new beta. | Pin the exact version in `package.json` and commit the lockfile. |
+| `/api/*` returns HTML; `await res.json()` throws `Unexpected token '<'` | The rewrite is `"/(.*)"` and swallows the API. | Use `"/((?!api/).*)"` in `vercel.json` — the negative lookahead excludes `/api/`. |
+| Catalogue empty in prod, fine locally | Production database never ran the schema, or you seeded a *different* database than Vercel uses. | `psql "$DATABASE_URL" -f neon/schema.sql` against the **same** string set in Vercel. |
+| API 500s in prod: "DATABASE_URL is not defined" | The env var wasn't set in Vercel (or only in Preview, not Production). | Add `DATABASE_URL` and `JWT_SECRET` in Settings → Environment Variables, then redeploy. |
+| The connection string is visible in `dist/assets/*.js` | A secret was named with a `VITE_` prefix, so Vite inlined it into the bundle. | Remove the `VITE_` prefix; secrets are read by `api/` via `process.env`, never by the browser. |
+| Build fails: can't find `package.json` | Root Directory left at repo root. | Set Vercel Root Directory to `cookbake`. |
+| Login "works" locally but every prod login is rejected | `JWT_SECRET` differs between where the token was signed and verified, or is unset in prod. | Set one stable `JWT_SECRET` in Vercel and redeploy. |
 
 ---
-### ✅ SkillForge after this lab
-The full-stack SkillForge — database, auth and all — is live in production on Vercel + Neon.
+### ✅ Cook & Bake Academy after this lab
+The full-stack Cook & Bake Academy — React SPA, `/api` serverless functions and Neon database — is live in production on Vercel at `https://cookbake-academy.vercel.app`.

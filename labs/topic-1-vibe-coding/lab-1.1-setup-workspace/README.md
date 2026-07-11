@@ -3,15 +3,15 @@
 > **Topic 1** · ~40 min · Builds on nothing (this is the very first lab)
 
 ### 📖 The build so far
-Nothing exists yet — this is the very first lab, so SkillForge starts as just an idea. **In this lab you add:** the toolchain (Node 22, VS Code, an AI coding agent) and a freshly scaffolded Vite + React project. By the end you'll have a running dev server showing your first SkillForge heading at `http://localhost:5173`.
+Nothing exists yet — this is the very first lab, so Cook & Bake Academy starts as just an idea. **In this lab you add:** the toolchain (Node 22, VS Code, an AI coding agent) and a freshly scaffolded Vite + React project. By the end you'll have a running dev server showing your first Cook & Bake heading at `http://localhost:5173`.
 
 ## What you will build
 
 A working React development environment and a freshly scaffolded Vite + React
-app called **SkillForge Academy** — the course catalogue you will grow across
-all six topics of this course. By the end you will have Node 22, VS Code and an
-AI coding agent installed, the app running live at `http://localhost:5173`, and
-a clear mental model of what every generated file does.
+app called **Cook & Bake Academy** — the cooking & bakery course catalogue you
+will grow across all six topics of this course. By the end you will have Node 22,
+VS Code and an AI coding agent installed, the app running live at
+`http://localhost:5173`, and a clear mental model of what every generated file does.
 
 ## Concepts you will meet
 
@@ -26,10 +26,11 @@ a clear mental model of what every generated file does.
 
 ## Before you start
 
-You need a computer where you can install software and use a terminal. No prior
-React knowledge is assumed — but you should be comfortable editing files and
-running the occasional command. This lab creates the project from scratch, so
-there is no previous lab's code to copy.
+You need a computer where you can install software and use a terminal. This
+course assumes you already know modern JavaScript (arrow functions, destructuring,
+`map`/`filter`, template literals, `async`/`await`) — every minute here goes to
+React, not JS basics. This lab creates the project from scratch, so there is no
+previous lab's code to copy.
 
 ---
 
@@ -85,22 +86,22 @@ Run `claude` from inside your project folder and it can see and edit your files.
 Whichever you pick, the workflow in this course is identical: you write a prompt,
 the agent writes code, and **you read and verify it**.
 
-## Step 4 — Scaffold the SkillForge app
+## Step 4 — Scaffold the Cook & Bake app
 
 `cd` into the folder where you keep projects, then let Vite generate the skeleton:
 
 ```bash
-npm create vite@latest skillforge -- --template react
+npm create vite@latest cookbake -- --template react
 ```
 
-`npm create vite@latest` downloads and runs Vite's project generator. `skillforge`
+`npm create vite@latest` downloads and runs Vite's project generator. `cookbake`
 is the folder name. Everything after `--` is passed to the generator:
 `--template react` selects the plain-JavaScript React template (no TypeScript).
 
 Then install dependencies and start the dev server:
 
 ```bash
-cd skillforge
+cd cookbake
 npm install       # reads package.json, downloads React + Vite into node_modules/
 npm run dev       # starts Vite's dev server
 ```
@@ -110,7 +111,7 @@ see the spinning Vite + React starter page.
 
 ## Step 5 — Understand what Vite generated
 
-Open the `skillforge` folder in VS Code. Here is what each file does — read this
+Open the `cookbake` folder in VS Code. Here is what each file does — read this
 before you touch anything:
 
 | File | What it is |
@@ -118,7 +119,7 @@ before you touch anything:
 | `index.html` | The **only** HTML page. It contains `<div id="root"></div>` — the empty box React fills — and a `<script type="module" src="/src/main.jsx">` that boots the app. |
 | `src/main.jsx` | The **entry point**. It finds `#root` and tells React to render your `<App/>` into it. You rarely edit this. |
 | `src/App.jsx` | Your **root component** — the top of the component tree. This is where your app actually starts. You will edit this constantly. |
-| `src/index.css` | Global styles. In this course it already holds the SkillForge design tokens (`.card`, `.badge`, `.grid`…) — do not overwrite it. |
+| `src/index.css` | Global styles. In this course it already holds the Cook & Bake design tokens (`.card`, `.hero`, `.grid`, `.btn`…) — do not overwrite it. |
 | `vite.config.js` | Vite's configuration. It enables the React plugin (JSX + fast refresh). You will barely touch it. |
 | `package.json` | Lists your dependencies and the `scripts` you can run (`dev`, `build`, `preview`). |
 | `node_modules/` | The actual downloaded library code. Never edit it; never commit it. |
@@ -131,7 +132,7 @@ Replace the contents of `src/App.jsx` with the minimal component in this lab's
 
 ```jsx
 export default function App() {
-  return <h1>SkillForge Academy is live 🎉</h1>
+  return <h1>🍞 Cook &amp; Bake Academy is live 🎉</h1>
 }
 ```
 
@@ -148,7 +149,7 @@ in an empty folder and paste:
 
 ```text
 I'm starting a React course. In this folder, scaffold a new Vite + React
-(JavaScript, not TypeScript) app named "skillforge" using
+(JavaScript, not TypeScript) app named "cookbake" using
 `npm create vite@latest`. Then install dependencies and start the dev server.
 After that, explain in plain English what each of these files does and how they
 connect: index.html, src/main.jsx, src/App.jsx, vite.config.js, package.json.
@@ -222,7 +223,7 @@ no configuration from you.
 - [ ] `node -v` prints `v22.x.x`.
 - [ ] VS Code is installed with the ESLint and Prettier extensions.
 - [ ] An AI coding agent (Claude Code, Cursor, or Copilot) is installed and signed in.
-- [ ] `npm create vite@latest skillforge -- --template react` created a `skillforge/` folder.
+- [ ] `npm create vite@latest cookbake -- --template react` created a `cookbake/` folder.
 - [ ] `npm install` completed and `npm run dev` serves the app at `localhost:5173`.
 - [ ] You can name what `index.html`, `main.jsx`, `App.jsx`, `vite.config.js` and `package.json` each do.
 - [ ] Editing `App.jsx` and saving updates the browser with no manual refresh.
@@ -240,11 +241,11 @@ no configuration from you.
 | Error | Cause | Fix |
 |---|---|---|
 | `node: command not found` | Node isn't installed or the terminal was opened before install. | Install Node 22, then open a **new** terminal. |
-| `npm error could not determine executable to run` | Typo in the create command or a very old npm. | Use exactly `npm create vite@latest skillforge -- --template react`; upgrade npm with `npm install -g npm`. |
+| `npm error could not determine executable to run` | Typo in the create command or a very old npm. | Use exactly `npm create vite@latest cookbake -- --template react`; upgrade npm with `npm install -g npm`. |
 | Blank white page, console says `Target container is not a DOM element` | `#root` is missing or renamed in `index.html`. | Restore `<div id="root"></div>`; the id must match `getElementById('root')` in `main.jsx`. |
 | `Port 5173 is in use` | Another dev server is already running. | Stop the other server, or let Vite pick the next free port (it offers one). |
 | Changes don't show in the browser | The dev server isn't running, or you edited a file outside `src/`. | Confirm `npm run dev` is still running in the terminal; edit files under `src/`. |
 
 ---
-### ✅ SkillForge after this lab
-A Vite + React project called SkillForge runs live at `localhost:5173` and hot-reloads every edit.
+### ✅ Cook & Bake Academy after this lab
+A Vite + React project called cookbake runs live at `localhost:5173` and hot-reloads every edit.

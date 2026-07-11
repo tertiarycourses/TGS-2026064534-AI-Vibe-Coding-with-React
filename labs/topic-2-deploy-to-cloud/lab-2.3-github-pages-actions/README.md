@@ -3,16 +3,17 @@
 > **Topic 2** · ~40 min · Builds on Lab 2.2 (you understand the build and `dist/`)
 
 ### 📖 The build so far
-By the end of the last lab, SkillForge was live on Vercel. **In this lab you add:** a second, do-it-yourself deployment path — a GitHub Actions workflow that builds the app and publishes `dist/` to GitHub Pages. By the end you'll have SkillForge deploying through your own CI/CD pipeline as well as Vercel.
+By the end of the last lab, Cook & Bake Academy was live on Vercel. **In this lab you add:** a second, do-it-yourself deployment path — a GitHub Actions workflow that builds the app and publishes `dist/` to GitHub Pages. By the end you'll have Cook & Bake Academy deploying through your own CI/CD pipeline as well as Vercel.
 
 ## What you will build
 
-You will deploy the same SkillForge app a second time, to **GitHub Pages**, using
-a **GitHub Actions** workflow that builds your app in the cloud and publishes it —
-entirely inside GitHub, no third-party service. Along the way you will meet the
-two things that trip up every first-time Pages deployment: the **base path** (a
-different config knob than Vercel needed) and **SPA deep-link 404s**. You will
-make one `vite.config.js` serve both Vercel and Pages from a single source.
+You will deploy the same Cook & Bake Academy app a second time, to **GitHub
+Pages**, using a **GitHub Actions** workflow that builds your app in the cloud and
+publishes it — entirely inside GitHub, no third-party service. Along the way you
+will meet the two things that trip up every first-time Pages deployment: the
+**base path** (a different config knob than Vercel needed) and **SPA deep-link
+404s**. You will make one `vite.config.js` serve both Vercel and Pages from a
+single source.
 
 ## Concepts you will meet
 
@@ -30,15 +31,15 @@ make one `vite.config.js` serve both Vercel and Pages from a single source.
 ## Before you start
 
 Your repo is on GitHub (Lab 2.1) and you understand `npm run build` → `dist/`
-(Lab 2.2). This lab assumes your repository is named **`skillforge`**. If yours
-has a different name, change **`skillforge`** to your repo name in two places
-below: the `VITE_BASE` value in the workflow and (only if you test locally) the
-`VITE_BASE` you pass to `npm run build`.
+(Lab 2.2). This lab assumes your repository is named **`cookbake`**. If yours has
+a different name, change **`cookbake`** to your repo name in two places below: the
+`VITE_BASE` value in the workflow and (only if you test locally) the `VITE_BASE`
+you pass to `npm run build`.
 
 Two files from this lab go into your project:
 
 ```bash
-cd skillforge
+cd cookbake
 mkdir -p .github/workflows
 cp ../labs/topic-2-deploy-to-cloud/lab-2.3-github-pages-actions/.github/workflows/deploy.yml .github/workflows/deploy.yml
 cp ../labs/topic-2-deploy-to-cloud/lab-2.3-github-pages-actions/vite.config.js vite.config.js
@@ -66,15 +67,20 @@ export default defineConfig({
 The only change from the Topic 1 config is the `base` line. `base` is the URL
 prefix Vite writes into every asset link in the built `index.html`. Vercel and
 local dev serve your site from the domain root, so they need `base: '/'`. GitHub
-Pages serves your site from a **sub-path** — `https://<user>.github.io/skillforge/`
-— so on Pages the assets must be requested from `/skillforge/`, not `/`. Get this
+Pages serves your site from a **sub-path** — `https://<user>.github.io/cookbake/`
+— so on Pages the assets must be requested from `/cookbake/`, not `/`. Get this
 wrong and you get a blank page: the HTML loads but the browser looks for the JS
 bundle at the wrong URL and 404s.
 
 Reading `base` from `process.env.VITE_BASE` keeps a **single config** honest for
 both hosts. When the env var is unset (local dev, `npm run preview`, Vercel) it
-falls back to `'/'`. The Pages workflow sets `VITE_BASE=/skillforge/` only for
-its build. No `if HOST === …` branching, no second config file.
+falls back to `'/'`. The Pages workflow sets `VITE_BASE=/cookbake/` only for its
+build. No `if HOST === …` branching, no second config file.
+
+> `VITE_BASE` is a *public* value — a URL prefix, not a credential — so it is fine
+> to have Vite bake it into the bundle. That is the one legitimate use of a `VITE_`
+> variable. Your server secrets from Topic 5 (`DATABASE_URL`, `JWT_SECRET`) are the
+> opposite and never appear here (Lab 2.2).
 
 ## Step 2 — Read the workflow file
 
@@ -111,7 +117,7 @@ artifact:
           cache: npm            # cache ~/.npm so npm ci is fast on repeat runs
       - run: npm ci
       - env:
-          VITE_BASE: /skillforge/   # <-- your repo name, with leading+trailing slash
+          VITE_BASE: /cookbake/   # <-- your repo name, with leading+trailing slash
         run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -158,45 +164,53 @@ git push
 Open the repo's **Actions** tab. You will see the "Deploy to GitHub Pages" run
 start: the `build` job installs and builds, then `deploy` publishes. When both
 jobs go green, the `deploy` job shows the live URL — typically
-`https://<your-username>.github.io/skillforge/`. Open it: SkillForge is now
-served from GitHub's own infrastructure.
+`https://<your-username>.github.io/cookbake/`. Open it: Cook & Bake Academy is
+now served from GitHub's own infrastructure.
 
-> **Vercel is still live too.** You now have the same app deployed two ways.
-> That is the point — you have seen both a managed platform (Vercel) and a
+> **Vercel is still live too.** You now have the same landing page deployed two
+> ways. That is the point — you have seen both a managed platform (Vercel) and a
 > raw CI/CD pipeline (Actions), and one `vite.config.js` feeds both.
 
 ## Step 5 — Meet the SPA deep-link 404 (and how Pages handles it)
 
-SkillForge is one page today, so you will not hit this yet — but you must know it
-before Topic 6. GitHub Pages, like any plain static host, maps URLs to files. It
-has your `index.html`, but once you add React Router and a user refreshes on
-`/courses/react-basics`, Pages looks for a file at that path, finds none, and
-returns **404**. Vercel solved this with the `vercel.json` rewrite (Lab 2.2).
-Pages has **no rewrite feature**, so you use one of two workarounds:
+Cook & Bake Academy is one page today, so you will not hit this yet — but you
+must know it before Topic 6. GitHub Pages, like any plain static host, maps URLs
+to files. It has your `index.html`, but once you add React Router and a user
+refreshes on `/courses/artisan-sourdough-bread-baking`, Pages looks for a file at
+that path, finds none, and returns **404**. Vercel solved this with the
+`vercel.json` rewrite (Lab 2.2). Pages has **no rewrite feature**, so you use one
+of two workarounds:
 
 - **The `404.html` copy trick.** Add a build step that copies `dist/index.html`
   to `dist/404.html`. Pages serves `404.html` for any unknown path, so your app
   boots and the router takes over. It works, but it is a hack — the server still
   thinks it served an error page.
-- **`HashRouter`.** Put the route in the URL *fragment*: `.../#/courses/react-basics`.
-  The part after `#` never reaches the server, so there is nothing to 404 on. The
-  cost is uglier URLs with a `#` in them.
+- **`HashRouter`.** Put the route in the URL *fragment*:
+  `.../#/courses/artisan-sourdough-bread-baking`. The part after `#` never reaches
+  the server, so there is nothing to 404 on. The cost is uglier URLs with a `#` in
+  them.
 
 Both work; neither is as clean as Vercel's rewrite, where the host natively
 understands "send everything to `index.html`." This trade-off is a big reason
 this course treats Vercel as the primary deploy target and Pages as the free
-alternative. You will revisit this in Topic 6 when routing actually exists.
+alternative for the *static* site. You will revisit this in Topic 6 when routing
+actually exists.
 
-> **One more reason Vercel is the recommended target for the finished app.** From
-> Topic 5 on, SkillForge talks to a Neon database and uses Neon Auth. Neon Auth
-> enforces **CORS**: the exact origin your app is served from must be allow-listed
-> in the Neon Console, or the browser's preflight blocks every auth request. In dev
-> that origin is `http://localhost:5173`; in production it is wherever you host. If
-> you deploy the full-stack app to Pages you must add your Pages origin
-> (`https://<user>.github.io`) to that allow-list too — a `404.html`/`HashRouter`
-> workaround alone will not make auth work. The full-stack deploy (app + database +
-> auth) is **Lab 6.5**, and it targets **Vercel**; treat this Pages deploy as
-> practice with CI/CD on the static site.
+> **The bigger reason Pages cannot host the finished app.** From Topic 5 on, Cook
+> & Bake Academy is a **full-stack** app: the React front end calls serverless
+> functions under `api/`, which talk to a Neon Postgres database:
+>
+> ```
+> React (browser) --fetch--> /api/* (Vercel serverless functions) --sql--> Neon Postgres
+> ```
+>
+> GitHub Pages is a **static file host** — it can serve your `dist/`, but it
+> **cannot run the `api/` functions at all**. There is no server to execute
+> `api/courses/index.js`, so every `/api/*` call on a Pages deployment just 404s.
+> That is why the full-stack deploy in Topic 6 targets **Vercel**, which serves the
+> built site *and* runs the functions from one origin. Treat this Pages deploy as
+> practice with CI/CD on the static landing page — a great skill, but not where the
+> database-backed app will live.
 
 ---
 
@@ -208,8 +222,8 @@ to produce *out-of-date* action versions. Use the agent, then verify the version
 
 ```text
 Write a GitHub Actions workflow at .github/workflows/deploy.yml that deploys a
-Vite + React app (plain JavaScript, Node 22) to GitHub Pages on every push to
-main. Requirements:
+Vite + React app (plain JavaScript, Node 22, project name cookbake) to GitHub
+Pages on every push to main. Requirements:
 - Use the official Pages actions: actions/checkout, actions/setup-node (with npm
   cache), actions/configure-pages, actions/upload-pages-artifact (path: dist),
   and actions/deploy-pages.
@@ -219,7 +233,7 @@ main. Requirements:
 - Set permissions to contents: read, pages: write, id-token: write.
 - Add concurrency group "pages" with cancel-in-progress: false.
 - The deploy job must use environment: github-pages.
-- Set VITE_BASE=/skillforge/ as an env var on the build step only.
+- Set VITE_BASE=/cookbake/ as an env var on the build step only.
 Use the current latest MAJOR version of each action and tell me which versions
 you used so I can confirm they are current.
 ```
@@ -236,10 +250,10 @@ cause — a missing permission, Pages source not set to "GitHub Actions", an
 out-of-date action version, or a wrong VITE_BASE — and give me the exact fix.
 ```
 
-## 🔍 Verify
+## 🔍 Read what the AI wrote
 
 No app code, but a YAML workflow and a config edit — both easy to get subtly
-wrong. Check:
+wrong, and both places agents reliably slip up. Check:
 
 - **The YAML parses.** Run `npx js-yaml .github/workflows/deploy.yml` (or paste
   into the Actions tab, which lints on push). Indentation errors are the number
@@ -253,9 +267,9 @@ wrong. Check:
   OIDC error; a too-broad `contents: write` is an unnecessary risk.
 - **`base` reads the env var, with a `/` fallback.**
   `grep base vite.config.js` should show `process.env.VITE_BASE ?? '/'`. A
-  hard-coded `base: '/skillforge/'` would break local dev and Vercel.
+  hard-coded `base: '/cookbake/'` would break local dev and Vercel.
 - **`VITE_BASE` matches your repo name** and has both a leading and trailing
-  slash (`/skillforge/`). No leading slash, or a missing trailing slash, and the
+  slash (`/cookbake/`). No leading slash, or a missing trailing slash, and the
   asset URLs come out wrong.
 - **Pages source is "GitHub Actions"**, not "Deploy from a branch" (Step 3).
 
@@ -292,15 +306,15 @@ enables.
 Vite writes asset URLs into the built `index.html` at build time, prefixed by
 `base`. With the default `base: '/'`, the HTML asks for `/assets/index-abc.js` —
 an *absolute* path from the domain root. On Vercel your app *is* at the domain
-root, so that resolves. On GitHub Pages your app lives under
-`/skillforge/`, so the browser dutifully requests `/assets/index-abc.js` from the
-domain root, where nothing exists, and the page renders blank. Setting
-`base: '/skillforge/'` makes Vite write `/skillforge/assets/index-abc.js`
-instead, which resolves under Pages. Because that prefix is baked in **at build
-time**, it must be decided when the build runs — which is exactly why the
-workflow sets `VITE_BASE` as an env var on the build step, and why `vite.config.js`
-reads it. One source of truth, two correct outputs: unset → `/` for Vercel and
-local dev, `/skillforge/` → correct for Pages.
+root, so that resolves. On GitHub Pages your app lives under `/cookbake/`, so the
+browser dutifully requests `/assets/index-abc.js` from the domain root, where
+nothing exists, and the page renders blank. Setting `base: '/cookbake/'` makes
+Vite write `/cookbake/assets/index-abc.js` instead, which resolves under Pages.
+Because that prefix is baked in **at build time**, it must be decided when the
+build runs — which is exactly why the workflow sets `VITE_BASE` as an env var on
+the build step, and why `vite.config.js` reads it. One source of truth, two
+correct outputs: unset → `/` for Vercel and local dev, `/cookbake/` → correct for
+Pages.
 
 ## ✅ Check your work
 
@@ -308,17 +322,17 @@ local dev, `/skillforge/` → correct for Pages.
 - [ ] `vite.config.js` sets `base: process.env.VITE_BASE ?? '/'`.
 - [ ] Repo **Settings → Pages → Source** is set to **GitHub Actions**.
 - [ ] Pushing to `main` starts a run in the **Actions** tab; both jobs go green.
-- [ ] The live site at `https://<user>.github.io/skillforge/` loads correctly —
+- [ ] The live site at `https://<user>.github.io/cookbake/` loads correctly —
       no blank page, no 404s for the JS/CSS in the browser console.
 - [ ] `npm run dev` still works locally (base falls back to `/`).
-- [ ] The action versions match the current majors listed in **Verify**.
+- [ ] The action versions match the current majors listed in **Read what the AI wrote**.
 
 ## 🛠 Your turn
 
 1. Add a build step that copies `dist/index.html` to `dist/404.html` so Pages is
    ready for deep links before Topic 6 adds routing. (Hint: a `run: cp
-   dist/index.html dist/404.html` step after the build, or the `cp` built into
-   the shell.) Push and confirm the workflow still goes green.
+   dist/index.html dist/404.html` step after the build.) Push and confirm the
+   workflow still goes green.
 2. Break the base path on purpose: set `VITE_BASE` to `/wrong/` in the workflow,
    push, and open the deployed site. Read the browser console to see the 404s for
    the JS bundle, then fix it back. Seeing the failure mode makes the concept
@@ -333,9 +347,10 @@ local dev, `/skillforge/` → correct for Pages.
 | `deploy-pages` fails with an OIDC / token error | Missing `id-token: write` permission. | Add all three permissions exactly as shown. |
 | Run fails: "Pages site not configured" / environment error | Pages source is still "Deploy from a branch". | Settings → Pages → Source → **GitHub Actions**. |
 | `npm ci` fails: "lock file and package.json are out of sync" | `package-lock.json` is stale or was not committed. | Run `npm install` locally to refresh the lock file, commit it, push. |
-| A stale action version warning or failure | AI or an old tutorial emitted e.g. `deploy-pages@v2`. | Bump to the current majors in **Verify** (`@v4`/`@v5`). |
+| A stale action version warning or failure | AI or an old tutorial emitted e.g. `deploy-pages@v2`. | Bump to the current majors listed above (`@v4`/`@v5`). |
 | Refresh on a sub-route 404s (after Topic 6) | Pages has no rewrite; deep links map to missing files. | Use the `404.html` copy trick or `HashRouter` (Step 5). |
+| `/api/*` calls fail on the Pages site (Topic 5+) | Pages is a static host and cannot run the serverless functions. | Deploy the full-stack app to Vercel (Topic 6); Pages only serves the static build. |
 
 ---
-### ✅ SkillForge after this lab
-A GitHub Actions workflow builds SkillForge and publishes it to GitHub Pages on every push.
+### ✅ Cook & Bake Academy after this lab
+A GitHub Actions workflow builds Cook & Bake Academy and publishes it to GitHub Pages on every push.

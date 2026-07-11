@@ -1,47 +1,45 @@
 import Countdown from './Countdown'
 
-// The count and total are still computed DURING RENDER from props — no useEffect
+// The total is still computed DURING RENDER from the items prop — no useEffect
 // and no extra state. Deriving during render is the correct pattern; syncing it
 // into state with an effect would be the #1 useEffect anti-pattern.
-export default function CartSummary({ cart, courses, onRemove }) {
-  const enrolled = courses.filter((course) => cart.includes(course.id))
-  const total = enrolled.reduce((sum, course) => sum + course.price, 0)
+export default function CartSummary({ items, onRemove, onClear }) {
+  if (!items.length) return null
 
-  if (enrolled.length === 0) {
-    return (
-      <p className="muted" style={{ marginBottom: '1.25rem' }}>
-        Your cart is empty — enroll in a course to get started.
-      </p>
-    )
-  }
+  const total = items.reduce((sum, c) => sum + Number(c.fee), 0)
 
   return (
-    <div className="card" style={{ marginBottom: '1.25rem' }}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <strong>
-          {enrolled.length} course{enrolled.length > 1 ? 's' : ''} in your cart
-        </strong>
-        <strong>SGD {total}</strong>
-      </div>
+    <aside className="panel">
+      <h3>Your shortlist</h3>
 
-      <ul style={{ listStyle: 'none', margin: '0.75rem 0 0', padding: 0 }}>
-        {enrolled.map((course) => (
-          <li
-            key={course.id}
-            className="row"
-            style={{ justifyContent: 'space-between', marginBottom: '0.5rem' }}
-          >
+      <ul className="stack stack--tight">
+        {items.map((c) => (
+          <li key={c.id} className="row row--between">
             <span>
-              {course.emoji} {course.title}
+              {c.emoji} {c.title}
             </span>
-            <button className="secondary" onClick={() => onRemove(course.id)}>
-              Remove
-            </button>
+            <span className="row">
+              <span className="muted">S${c.fee}</span>
+              <button
+                className="btn btn--sm btn--quiet"
+                onClick={() => onRemove(c.id)}
+                aria-label={`Remove ${c.title}`}
+              >
+                ✕
+              </button>
+            </span>
           </li>
         ))}
       </ul>
 
-      <Countdown hours={24} />
-    </div>
+      <div className="row row--between">
+        <strong>Total: S${total}</strong>
+        <button className="btn btn--sm btn--quiet" onClick={onClear}>
+          Clear
+        </button>
+      </div>
+
+      <Countdown hours={72} />
+    </aside>
   )
 }

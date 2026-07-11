@@ -1,110 +1,117 @@
 import { useEffect, useRef, useState } from 'react'
-import { courses, categories } from './data/courses'
+import { courses } from './data/courses'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Footer from './components/Footer'
-import Section from './components/Section'
 import SearchBar from './components/SearchBar'
 import CategoryFilter from './components/CategoryFilter'
 import CourseGrid from './components/CourseGrid'
 import CartSummary from './components/CartSummary'
 import RenderCounter from './components/RenderCounter'
 
-const CART_KEY = 'skillforge-cart'
+const CART_KEY = 'cart'
 
 export default function App() {
-  const [search, setSearch] = useState('')
+  const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
-  const [cart, setCart] = useState(() => {
+  const [items, setItems] = useState(() => {
     const saved = localStorage.getItem(CART_KEY)
     return saved ? JSON.parse(saved) : []
   })
 
-  // Two refs into the DOM. useRef(null) gives a stable { current: null } box;
-  // React fills in `.current` with the real element after it mounts.
-  const searchRef = useRef(null)
-  const gridRef = useRef(null)
+  // A ref holds the real <input> DOM node so we can focus it — "is focused" is
+  // browser state, not something JSX can describe. useRef(null) is a stable box;
+  // React sets .current to the element after it mounts (it is null during render).
+  const searchInput = useRef(null)
+
+  // A second ref points at the courses <section> so we can scroll to it.
+  const coursesRef = useRef(null)
 
   useEffect(() => {
-    document.title = cart.length
-      ? `SkillForge (${cart.length})`
-      : 'SkillForge Academy'
-  }, [cart])
+    document.title = items.length
+      ? `Cook & Bake (${items.length})`
+      : 'Cook & Bake Academy'
+  }, [items])
 
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart))
-  }, [cart])
+    localStorage.setItem(CART_KEY, JSON.stringify(items))
+  }, [items])
 
-  // Focus the search box once, on mount. The element exists by the time an
-  // effect runs, so `.current` is the real <input> here.
+  // Focus the search box once, when the page mounts. Effects run AFTER the DOM is
+  // committed, so searchInput.current is the real <input> here — never null.
   useEffect(() => {
-    searchRef.current?.focus()
+    searchInput.current?.focus()
   }, [])
 
-  // "Press / to search" — a global keyboard shortcut. Note the cleanup: the
-  // listener is removed when the component unmounts, so it is never doubled up.
-  useEffect(() => {
-    function onKeyDown(event) {
-      if (event.key === '/' && document.activeElement !== searchRef.current) {
-        event.preventDefault()
-        searchRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  const visible = courses.filter((course) => {
-    const matchesCategory = category === 'All' || course.category === category
-    const matchesSearch = course.title
-      .toLowerCase()
-      .includes(search.toLowerCase())
-    return matchesCategory && matchesSearch
+  const needle = query.toLowerCase()
+  const visible = courses.filter((c) => {
+    const matchesCategory = category === 'All' || c.category === category
+    const matchesQuery =
+      !needle ||
+      c.title.toLowerCase().includes(needle) ||
+      c.summary.toLowerCase().includes(needle) ||
+      c.code.toLowerCase().includes(needle)
+    return matchesCategory && matchesQuery
   })
 
-  function enroll(id) {
-    setCart((prev) => (prev.includes(id) ? prev : [...prev, id]))
+  const selectCategory = (cat) => {
+    setCategory(cat)
+    // Filtering with a chip should leave the caret back in the search box.
+    searchInput.current?.focus()
   }
 
-  function remove(id) {
-    setCart((prev) => prev.filter((courseId) => courseId !== id))
-  }
+  const addItem = (course) =>
+    setItems((prev) =>
+      prev.some((c) => c.id === course.id) ? prev : [...prev, course],
+    )
+  const removeItem = (id) => setItems((prev) => prev.filter((c) => c.id !== id))
+  const clear = () => setItems([])
 
-  function scrollToCourses() {
+  const scrollToCourses = () => {
     // Imperative DOM: reach past React to call a browser method directly.
-    gridRef.current?.scrollIntoView({ behavior: 'smooth' })
+    coursesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
     <>
       <Navbar />
       <Hero />
-      <Section id="courses" title="Browse courses">
-        <div style={{ display: 'grid', gap: '0.75rem', marginBottom: '1.25rem' }}>
-          <SearchBar ref={searchRef} value={search} onChange={setSearch} />
-          <CategoryFilter
-            categories={categories}
-            active={category}
-            onChange={setCategory}
-          />
-          <div className="row" style={{ justifyContent: 'space-between' }}>
-            <button className="secondary" onClick={scrollToCourses}>
-              Browse courses ↓
-            </button>
-            <RenderCounter />
-          </div>
+
+      {/* In the finished app this button IS the hero's "Browse courses" button,
+          wired via <Hero onBrowse={scrollToCourses} />. There is no router yet,
+          so we render it here. */}
+      <p className="narrow" style={{ textAlign: 'center' }}>
+        <button className="btn btn--ghost btn--lg" onClick={scrollToCourses}>
+          Browse courses ↓
+        </button>
+      </p>
+
+      <section ref={coursesRef} className="section" id="courses">
+        <div className="section__head">
+          <p className="eyebrow">Our programmes</p>
+          <h2>All courses</h2>
+          <RenderCounter />
         </div>
 
-        <CartSummary cart={cart} courses={courses} onRemove={remove} />
+        <div className="toolbar">
+          <SearchBar
+            value={query}
+            onChange={setQuery}
+            inputRef={searchInput}
+          />
+          <CategoryFilter value={category} onChange={selectCategory} />
+        </div>
+
+        <CartSummary items={items} onRemove={removeItem} onClear={clear} />
 
         <CourseGrid
-          ref={gridRef}
           courses={visible}
-          cart={cart}
-          onEnroll={enroll}
-          onRemove={remove}
+          items={items}
+          onAdd={addItem}
+          onRemove={removeItem}
         />
-      </Section>
+      </section>
+
       <Footer />
     </>
   )

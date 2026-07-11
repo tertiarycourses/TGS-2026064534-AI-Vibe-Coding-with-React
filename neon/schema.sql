@@ -1,51 +1,58 @@
--- SkillForge Academy — Neon database schema
--- Run this once in your Neon project: Console -> SQL Editor -> paste -> Run.
--- Used by Lab 5.2 (read), Lab 5.3 (CRUD), Lab 5.4 (auth + RLS) and Topic 6.
+-- ===========================================================================
+-- Cook & Bake Academy — Neon Postgres schema
 --
--- Prerequisites (Lab 5.2): in the Neon Console, enable **Neon Auth** and then the
--- **Data API** for this project. Enabling the Data API creates the two Postgres
--- roles this script grants to:
+-- ARCHITECTURE (three tiers). The browser NEVER talks to Postgres:
 --
---   anonymous      -- every request that arrives WITHOUT a JWT
---   authenticated  -- every request that arrives WITH a valid Neon Auth JWT
+--     React (browser)  --fetch-->  /api/* (Vercel functions)  --sql-->  Neon
 --
--- `auth.user_id()` returns the JWT's `sub` claim as **text** (NULL when signed out).
+-- The connection string (DATABASE_URL) lives only in the serverless function's
+-- environment. It is never bundled into the JS the browser downloads, so the
+-- database password cannot leak, and every write goes through code you control.
+--
+-- Run once:  psql "$DATABASE_URL" -f neon/schema.sql
+-- ===========================================================================
 
 -- ---------------------------------------------------------------------------
--- 1. courses — the public catalogue. Anyone may read it; nobody may write it
---    from the browser. Columns mirror src/data/courses.js exactly, so the
---    components you built in Topics 1-4 keep working unchanged.
+-- 1. users — signup / login handled by /api/auth/*.
+--    We store a bcrypt HASH, never the password itself. If this table leaked,
+--    the hashes are still useless to an attacker.
+-- ---------------------------------------------------------------------------
+create table if not exists public.users (
+  id            bigint generated always as identity primary key,
+  email         text        not null unique,
+  name          text        not null,
+  password_hash text        not null,
+  created_at    timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------------
+-- 2. courses — the public catalogue. Same columns as cookbake/src/data/courses.js,
+--    so the components built in Topics 1-4 keep working when Topic 5 swaps the
+--    hard-coded array for this table.
 -- ---------------------------------------------------------------------------
 create table if not exists public.courses (
   id         bigint generated always as identity primary key,
+  code       text        not null unique,          -- BAK-101, CUL-201, ...
   slug       text        not null unique,
   title      text        not null,
-  category   text        not null,
+  category   text        not null check (category in ('Bakery', 'Cooking')),
   level      text        not null check (level in ('Beginner', 'Intermediate', 'Advanced')),
-  price      numeric(8,2) not null check (price >= 0),
-  hours      int         not null check (hours > 0),
-  rating     numeric(2,1) not null default 0 check (rating between 0 and 5),
-  seats      int         not null default 0 check (seats >= 0),
+  fee        numeric(8,2) not null check (fee >= 0),
+  weeks      int         not null check (weeks > 0),
+  campus     text        not null check (campus in ('Bakehouse', 'Culinary')),
   summary    text        not null,
-  emoji      text        not null default '📘',
+  emoji      text        not null default '🍞',
+  image      text        not null,                 -- unsplash photo id
   created_at timestamptz not null default now()
 );
 
 -- ---------------------------------------------------------------------------
--- 2. enrollments — one row per (user, course).
---
---    `user_id` is TEXT, not uuid: auth.user_id() returns the JWT `sub` claim as
---    text. The default means the browser never sends a user id at all — Postgres
---    stamps it from the verified token, so it cannot be spoofed.
---
---    We deliberately do NOT add a foreign key to neon_auth.users_sync(id).
---    Neon Auth syncs users into that table *asynchronously* (usually <1s), so a
---    user who signs up and immediately enrolls could hit a foreign-key violation
---    against a row that has not landed yet.
+-- 3. enrollments — one row per (user, course). The API sets user_id from the
+--    verified JWT, so a caller cannot enroll somebody else.
 -- ---------------------------------------------------------------------------
 create table if not exists public.enrollments (
   id         bigint generated always as identity primary key,
-  user_id    text        not null default auth.user_id(),
+  user_id    bigint      not null references public.users (id) on delete cascade,
   course_id  bigint      not null references public.courses (id) on delete cascade,
   status     text        not null default 'active'
                check (status in ('active', 'completed', 'cancelled')),
@@ -54,139 +61,47 @@ create table if not exists public.enrollments (
   unique (user_id, course_id)
 );
 
--- Speeds up "show me my enrollments", the query the dashboard runs on every load.
 create index if not exists enrollments_user_id_idx on public.enrollments (user_id);
 
 -- ---------------------------------------------------------------------------
--- 3. GRANTs — the step that has no Supabase equivalent.
---
---    Neon's `anonymous` role starts with NO privileges at all. Row Level Security
---    can only ever *narrow* what a role may do; it can never widen it. So a table
---    with a perfect SELECT policy still returns nothing until you GRANT SELECT.
---    Forget this and every query fails with "permission denied for table".
--- ---------------------------------------------------------------------------
-grant usage on schema public to anonymous, authenticated;
-
--- Signed-out visitors may only read.
-grant select on public.courses to anonymous;
-
--- Signed-in users may read the catalogue and manage their own enrollments.
-grant select on public.courses to authenticated;
-grant select, insert, update, delete on public.enrollments to authenticated;
-
--- Identity columns manage their own sequences, but granting is harmless and keeps
--- you safe if you later switch a column to `serial`.
-grant usage, select on all sequences in schema public to authenticated;
-
--- ---------------------------------------------------------------------------
--- 4. Row Level Security — the actual security boundary.
---
---    Once RLS is enabled, the default is DENY: if no policy matches, the row is
---    invisible. Privileges say "may this role touch this table at all"; policies
---    say "which rows".
--- ---------------------------------------------------------------------------
-alter table public.courses enable row level security;
-alter table public.enrollments enable row level security;
-
--- Public catalogue: readable by signed-out visitors and signed-in users alike.
-drop policy if exists "courses are readable by everyone" on public.courses;
-create policy "courses are readable by everyone"
-  on public.courses for select
-  to anonymous, authenticated
-  using (true);
-
--- The four policies below are the whole security model for enrollments.
--- auth.user_id() is read from the signed JWT, so it cannot be forged from the
--- browser. This is why shipping the Data API URL publicly is safe.
-
-drop policy if exists "users read their own enrollments" on public.enrollments;
-create policy "users read their own enrollments"
-  on public.enrollments for select
-  to authenticated
-  using ((select auth.user_id()) = user_id);
-
-drop policy if exists "users create their own enrollments" on public.enrollments;
-create policy "users create their own enrollments"
-  on public.enrollments for insert
-  to authenticated
-  with check ((select auth.user_id()) = user_id);
-
-drop policy if exists "users update their own enrollments" on public.enrollments;
-create policy "users update their own enrollments"
-  on public.enrollments for update
-  to authenticated
-  using ((select auth.user_id()) = user_id)
-  with check ((select auth.user_id()) = user_id);
-
-drop policy if exists "users delete their own enrollments" on public.enrollments;
-create policy "users delete their own enrollments"
-  on public.enrollments for delete
-  to authenticated
-  using ((select auth.user_id()) = user_id);
-
--- ---------------------------------------------------------------------------
--- 4b. reviews — the MINI-CAPSTONE table (Lab 6.6).
---
---     You add this table, and the feature that uses it, mostly on your own by
---     vibe-coding. It is deliberately the same shape as `enrollments` so the
---     RLS pattern you already understand carries straight over:
---       - ANYONE may READ reviews (they are public, like the catalogue).
---       - Only a SIGNED-IN user may write, and only their OWN rows.
---     `rating` is constrained to 1..5 so a bad value is rejected at the database,
---     not just in the form.
+-- 4. reviews — public to read, signed-in to write, one per user per course.
 -- ---------------------------------------------------------------------------
 create table if not exists public.reviews (
   id         bigint generated always as identity primary key,
-  user_id    text        not null default auth.user_id(),
+  user_id    bigint      not null references public.users (id) on delete cascade,
   course_id  bigint      not null references public.courses (id) on delete cascade,
   rating     int         not null check (rating between 1 and 5),
   body       text        not null check (length(body) between 1 and 2000),
   created_at timestamptz not null default now(),
-  unique (user_id, course_id)   -- one review per user per course
+  unique (user_id, course_id)
 );
 
 create index if not exists reviews_course_id_idx on public.reviews (course_id);
 
-grant select on public.reviews to anonymous, authenticated;
-grant insert, update, delete on public.reviews to authenticated;
-
-alter table public.reviews enable row level security;
-
-drop policy if exists "reviews are readable by everyone" on public.reviews;
-create policy "reviews are readable by everyone"
-  on public.reviews for select
-  to anonymous, authenticated
-  using (true);
-
-drop policy if exists "users write their own reviews" on public.reviews;
-create policy "users write their own reviews"
-  on public.reviews for insert
-  to authenticated
-  with check ((select auth.user_id()) = user_id);
-
-drop policy if exists "users update their own reviews" on public.reviews;
-create policy "users update their own reviews"
-  on public.reviews for update
-  to authenticated
-  using ((select auth.user_id()) = user_id)
-  with check ((select auth.user_id()) = user_id);
-
-drop policy if exists "users delete their own reviews" on public.reviews;
-create policy "users delete their own reviews"
-  on public.reviews for delete
-  to authenticated
-  using ((select auth.user_id()) = user_id);
-
 -- ---------------------------------------------------------------------------
--- 5. Seed the catalogue with the same six courses used in Topics 1-4.
---    `on conflict (slug) do nothing` makes this script safe to re-run.
+-- 5. Seed the catalogue — the same 20 courses as cookbake/src/data/courses.js.
+--    Re-runnable: `on conflict (code) do nothing`.
 -- ---------------------------------------------------------------------------
-insert into public.courses (slug, title, category, level, price, hours, rating, seats, summary, emoji)
+insert into public.courses (code, slug, title, category, level, fee, weeks, campus, summary, emoji, image)
 values
-  ('react-fundamentals',       'React Fundamentals',       'Frontend', 'Beginner',     480, 16, 4.8, 12, 'Components, props and state — the three ideas the whole library is built on.', '⚛️'),
-  ('mastering-react-hooks',    'Mastering React Hooks',    'Frontend', 'Intermediate', 620, 16, 4.9,  8, 'useState, useEffect, useRef, useContext, useReducer and hooks you write yourself.', '🪝'),
-  ('full-stack-with-neon',     'Full Stack with Neon',     'Backend',  'Intermediate', 750, 24, 4.7, 15, 'Give your React app a real Postgres database, authentication and row-level security.', '🗄️'),
-  ('vibe-coding-with-ai',      'Vibe Coding with AI',      'AI',       'Beginner',     390,  8, 5.0, 20, 'Ship real software by prompting, reading and correcting an AI coding agent.', '🤖'),
-  ('react-router-in-depth',    'React Router In Depth',    'Frontend', 'Intermediate', 520, 12, 4.6, 10, 'Nested layouts, dynamic segments, search params and routes that guard themselves.', '🧭'),
-  ('testing-react-apps',       'Testing React Apps',       'Quality',  'Advanced',     690, 16, 4.5,  6, 'Vitest and Testing Library: prove your components behave the way users expect.', '🧪')
-on conflict (slug) do nothing;
+  ('BAK-101', 'artisan-sourdough-bread-baking', 'Artisan Sourdough Bread Baking', 'Bakery', 'Beginner', 680, 4, 'Bakehouse', 'Grow your own starter, master hydration and bake a crackling open crumb loaf.', '🍞', '1589367920969-ab8e050bbb04'),
+  ('BAK-102', 'french-pastry-and-viennoiserie', 'French Pastry & Viennoiserie', 'Bakery', 'Intermediate', 1480, 8, 'Bakehouse', 'Laminated dough, croissants, pain au chocolat and the classic French pastry canon.', '🥐', '1509440159596-0249088772ff'),
+  ('BAK-103', 'wedding-cake-design-and-decoration', 'Wedding Cake Design & Decoration', 'Bakery', 'Advanced', 1280, 6, 'Bakehouse', 'Tiering, structural support, fondant work and sugar flowers for showpiece cakes.', '🎂', '1535141192574-5d4897c12636'),
+  ('BAK-104', 'macaron-masterclass', 'Macaron Masterclass', 'Bakery', 'Intermediate', 420, 2, 'Bakehouse', 'Perfect feet, smooth shells and ganache fillings — the meringue method demystified.', '🍬', '1558326567-98ae2405596b'),
+  ('BAK-105', 'chocolate-and-confectionery-making', 'Chocolate & Confectionery Making', 'Bakery', 'Intermediate', 760, 4, 'Bakehouse', 'Tempering, moulding, bonbons and truffles with real couverture chocolate.', '🍫', '1511381939415-e44015466834'),
+  ('BAK-106', 'cupcake-and-cake-pops-workshop', 'Cupcake & Cake Pops Workshop', 'Bakery', 'Beginner', 220, 1, 'Bakehouse', 'A one-week crash course in moist sponges, buttercream piping and party treats.', '🧁', '1486427944299-d1955d23e34d'),
+  ('BAK-107', 'bread-making-fundamentals', 'Bread Making Fundamentals', 'Bakery', 'Beginner', 480, 3, 'Bakehouse', 'Yeast, kneading, proofing and shaping — the foundation every baker needs first.', '🥖', '1549931319-a545dcf3bc73'),
+  ('BAK-108', 'cookie-and-biscuit-baking', 'Cookie & Biscuit Baking', 'Bakery', 'Beginner', 180, 1, 'Bakehouse', 'Chewy, crisp or shortbread — how one dough ratio changes everything.', '🍪', '1499636136210-6f4ee915583e'),
+  ('BAK-109', 'pie-and-tart-specialist', 'Pie & Tart Specialist', 'Bakery', 'Intermediate', 560, 3, 'Bakehouse', 'Blind baking, pâte sucrée, custards and fruit fillings that never turn soggy.', '🥧', '1535920527002-b35e96722eb9'),
+  ('BAK-110', 'korean-and-asian-bakery', 'Korean & Asian Bakery', 'Bakery', 'Intermediate', 720, 4, 'Bakehouse', 'Milk bread, tangzhong, cream buns and the soft-crumb bakes of Seoul and Tokyo.', '🍮', '1558961363-fa8fdf82db35'),
+  ('CUL-201', 'italian-cuisine-mastery', 'Italian Cuisine Mastery', 'Cooking', 'Intermediate', 1180, 6, 'Culinary', 'Fresh pasta by hand, risotto, ragù and regional classics from Naples to Milan.', '🍝', '1551183053-bf91a1d81141'),
+  ('CUL-202', 'thai-street-food-cooking', 'Thai Street Food Cooking', 'Cooking', 'Beginner', 540, 3, 'Culinary', 'Pound your own curry paste and balance the sour, salty, sweet and spicy.', '🍜', '1559314809-0d155014e29e'),
+  ('CUL-203', 'japanese-sushi-and-sashimi', 'Japanese Sushi & Sashimi', 'Cooking', 'Intermediate', 980, 4, 'Culinary', 'Shari rice, fish selection, filleting and nigiri technique from a sushi chef.', '🍣', '1579871494447-9811cf80d66c'),
+  ('CUL-204', 'french-culinary-foundations', 'French Culinary Foundations', 'Cooking', 'Beginner', 1580, 8, 'Culinary', 'Stocks, the five mother sauces, and the classical technique everything builds on.', '🥘', '1414235077428-338989a2e8c0'),
+  ('CUL-205', 'chinese-wok-cooking', 'Chinese Wok Cooking', 'Cooking', 'Beginner', 520, 3, 'Culinary', 'Seasoning a wok, controlling the heat and chasing wok hei on a home stove.', '🥡', '1525755662778-989d0524087e'),
+  ('CUL-206', 'indian-curry-and-spices', 'Indian Curry & Spices', 'Cooking', 'Beginner', 500, 3, 'Culinary', 'Blooming whole spices, building masalas and cooking regional curries from scratch.', '🍛', '1505253758473-96b7015fcd40'),
+  ('CUL-207', 'healthy-meal-prep-and-nutrition', 'Healthy Meal Prep & Nutrition', 'Cooking', 'Beginner', 360, 2, 'Culinary', 'Batch cooking, macro balance and a week of lunches you will actually eat.', '🥗', '1490645935967-10de6ba17061'),
+  ('CUL-208', 'vegetarian-and-vegan-cuisine', 'Vegetarian & Vegan Cuisine', 'Cooking', 'Beginner', 540, 3, 'Culinary', 'Plant proteins, umami without meat, and dairy-free sauces that still taste rich.', '🥦', '1512621776951-a57141f2eefd'),
+  ('CUL-209', 'grilling-and-bbq-mastery', 'Grilling & BBQ Mastery', 'Cooking', 'Intermediate', 460, 2, 'Culinary', 'Direct and indirect heat, rubs, brines and low-and-slow smoking.', '🔥', '1555939594-58d7cb561ad1'),
+  ('CUL-210', 'knife-skills-and-kitchen-essentials', 'Knife Skills & Kitchen Essentials', 'Cooking', 'Beginner', 160, 1, 'Culinary', 'Grip, julienne, brunoise and honing — one week that speeds up every dish after it.', '🔪', '1556909212-d5b604d0c90d')
+on conflict (code) do nothing;

@@ -1,21 +1,18 @@
-// `pending` is true while the debounce timer is still counting down — i.e. the
-// typed text has not yet been applied to the filter. A tiny hint makes the
-// 300 ms delay feel intentional instead of laggy.
-export default function SearchBar({ value, onChange, pending, ref }) {
+// A controlled input: React owns the value, and every keystroke calls back up to
+// the parent. `inputRef` is the parent's useRef, handed down so the parent can
+// focus the real <input> DOM node. This is exactly the finished-app SearchBar.
+export default function SearchBar({ value, onChange, inputRef }) {
   return (
-    <div>
+    <div className="search">
+      <span className="search__icon" aria-hidden="true">🔎</span>
       <input
-        ref={ref}
+        ref={inputRef}
         type="search"
-        placeholder="Search courses…  (press / to focus)"
+        placeholder="Search sourdough, sushi, macaron…"
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Search courses"
       />
-      {pending && (
-        <p className="muted" style={{ margin: '0.25rem 0 0', fontSize: '0.85rem' }}>
-          Searching…
-        </p>
-      )}
     </div>
   )
 }

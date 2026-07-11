@@ -12,7 +12,7 @@ export default function ProtectedRoute() {
   const location = useLocation()
 
   if (loading) {
-    return <p className="container muted">Checking your session…</p>
+    return <p className="section muted">Checking your session…</p>
   }
 
   if (!user) {

@@ -1,25 +1,24 @@
 import CourseCard from './CourseCard'
 
-// The `ref` prop is attached to a wrapper div that is ALWAYS rendered (even when
-// there are no results), so scrollIntoView() from App never targets a missing node.
-export default function CourseGrid({ courses, cart, onEnroll, onRemove, ref }) {
+// Unchanged from Lab 4.1/4.2 — it still forwards the shortlist data to each card.
+// (The scroll ref lives on the <section> in App, not here, so the grid stays a
+// plain pass-through.) Context will delete these props in Lab 4.4.
+export default function CourseGrid({ courses, items, onAdd, onRemove }) {
+  if (!courses.length) {
+    return <p className="muted">No courses match your search.</p>
+  }
+
   return (
-    <div ref={ref}>
-      {courses.length === 0 ? (
-        <p className="muted">No courses match your search.</p>
-      ) : (
-        <div className="grid">
-          {courses.map((course) => (
-            <CourseCard
-              key={course.id}
-              course={course}
-              enrolled={cart.includes(course.id)}
-              onEnroll={onEnroll}
-              onRemove={onRemove}
-            />
-          ))}
-        </div>
-      )}
+    <div className="grid">
+      {courses.map((course) => (
+        <CourseCard
+          key={course.id}
+          course={course}
+          enrolled={items.some((c) => c.id === course.id)}
+          onAdd={onAdd}
+          onRemove={onRemove}
+        />
+      ))}
     </div>
   )
 }

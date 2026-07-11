@@ -38,9 +38,13 @@ jobs:
 
       - name: Build
         # The base path GitHub Pages serves from. vite.config.js reads VITE_BASE.
-        # Change 'skillforge' if your repository has a different name.
+        # Change 'cookbake' if your repository has a different name.
+        #
+        # This is the ONLY kind of value that belongs in a VITE_ variable: a
+        # public one. Everything VITE_ is compiled into the browser bundle.
+        # Server secrets (DATABASE_URL, JWT_SECRET) are never set here.
         env:
-          VITE_BASE: /skillforge/
+          VITE_BASE: /cookbake/
         run: npm run build
 
       - name: Upload Pages artifact

@@ -2,113 +2,156 @@ import CourseCard from './components/CourseCard'
 
 // Everything lives in this one file on purpose. It works, but it is deliberately
 // monolithic and repetitive — Topic 3 is where you learn to break it apart
-// (3.2 moves these into their own files) and kill the repetition below with
-// .map() over real data (3.3). For now, notice the smell; don't fix it yet.
+// (3.2 moves Navbar, Hero and CourseCard into their own files, exactly like the
+// real cookbake/src/components/) and kill the repetition below with .map() over
+// data/courses.js (3.3). For now, notice the smell; don't fix it yet.
 
 function Navbar() {
   return (
-    <nav
-      className="row"
-      style={{
-        justifyContent: 'space-between',
-        padding: '1rem 1.5rem',
-        borderBottom: '1px solid var(--line)',
-        background: 'var(--surface)',
-      }}
-    >
-      <strong>🎓 SkillForge Academy</strong>
-      <div className="row">
-        <a href="#courses">Courses</a>
-        <a href="#about">About</a>
-        <button>Sign in</button>
+    <header className="nav">
+      <div className="nav__inner">
+        <span className="brand">
+          <span className="brand__mark">🍞</span>
+          <span className="brand__text">
+            Cook &amp; Bake<small>Academy</small>
+          </span>
+        </span>
+
+        <nav className="nav__links">
+          <a href="#courses" className="nav__link">Courses</a>
+          <a href="#about" className="nav__link">About</a>
+        </nav>
+
+        <div className="nav__actions">
+          <button className="btn btn--sm">Sign in</button>
+        </div>
       </div>
-    </nav>
+    </header>
   )
 }
 
 function Hero() {
   return (
-    <header className="container" style={{ textAlign: 'center' }}>
-      <h1>Level up your dev skills</h1>
-      <p className="muted">
-        Hands-on courses in React, backend and AI — taught the way you actually
-        learn: by building.
-      </p>
-      <button>Browse courses</button>
-    </header>
+    <section className="hero">
+      <div className="hero__bg" />
+      <div className="hero__overlay" />
+      <div className="hero__content">
+        <p className="eyebrow">Singapore&apos;s hands-on culinary studio</p>
+        <h1>
+          Master the art of <span>cooking</span> &amp; <span>baking</span>
+        </h1>
+        <p className="hero__sub">
+          From artisan sourdough to French pastry, sushi to street food — learn
+          practical, job-ready skills from professional chefs in small classes.
+        </p>
+
+        <div className="hero__cta">
+          <a href="#courses" className="btn btn--lg">Browse courses</a>
+        </div>
+      </div>
+    </section>
   )
 }
 
 function CourseGrid() {
   return (
-    <section id="courses" className="container">
-      <h2>Popular courses</h2>
+    <section id="courses" className="section">
+      <div className="section__head">
+        <p className="eyebrow">Our catalogue</p>
+        <h2>Popular courses</h2>
+        <p className="muted">Six of our twenty hands-on programmes.</p>
+      </div>
+
       <div className="grid">
         <CourseCard
-          emoji="⚛️"
-          title="React Fundamentals"
-          category="Frontend"
-          level="Beginner"
-          price={480}
-          hours={16}
-          rating={4.8}
-          seats={12}
-          summary="Components, props and state — the three ideas the whole library is built on."
+          course={{
+            code: 'BAK-101',
+            slug: 'artisan-sourdough-bread-baking',
+            title: 'Artisan Sourdough Bread Baking',
+            category: 'Bakery',
+            level: 'Beginner',
+            weeks: 4,
+            fee: 680,
+            campus: 'Bakehouse',
+            emoji: '🍞',
+            summary:
+              'Grow your own starter, master hydration and bake a crackling open crumb loaf.',
+          }}
         />
         <CourseCard
-          emoji="🪝"
-          title="Mastering React Hooks"
-          category="Frontend"
-          level="Intermediate"
-          price={620}
-          hours={16}
-          rating={4.9}
-          seats={8}
-          summary="useState, useEffect, useRef, useContext, useReducer and hooks you write yourself."
+          course={{
+            code: 'BAK-102',
+            slug: 'french-pastry-and-viennoiserie',
+            title: 'French Pastry & Viennoiserie',
+            category: 'Bakery',
+            level: 'Intermediate',
+            weeks: 8,
+            fee: 1480,
+            campus: 'Bakehouse',
+            emoji: '🥐',
+            summary:
+              'Laminated dough, croissants, pain au chocolat and the classic French pastry canon.',
+          }}
         />
         <CourseCard
-          emoji="🗄️"
-          title="Full Stack with Neon"
-          category="Backend"
-          level="Intermediate"
-          price={750}
-          hours={24}
-          rating={4.7}
-          seats={15}
-          summary="Give your React app a real Postgres database, authentication and row-level security."
+          course={{
+            code: 'BAK-104',
+            slug: 'macaron-masterclass',
+            title: 'Macaron Masterclass',
+            category: 'Bakery',
+            level: 'Intermediate',
+            weeks: 2,
+            fee: 420,
+            campus: 'Bakehouse',
+            emoji: '🍬',
+            summary:
+              'Perfect feet, smooth shells and ganache fillings — the meringue method demystified.',
+          }}
         />
         <CourseCard
-          emoji="🤖"
-          title="Vibe Coding with AI"
-          category="AI"
-          level="Beginner"
-          price={390}
-          hours={8}
-          rating={5.0}
-          seats={20}
-          summary="Ship real software by prompting, reading and correcting an AI coding agent."
+          course={{
+            code: 'CUL-201',
+            slug: 'italian-cuisine-mastery',
+            title: 'Italian Cuisine Mastery',
+            category: 'Cooking',
+            level: 'Intermediate',
+            weeks: 6,
+            fee: 1180,
+            campus: 'Culinary',
+            emoji: '🍝',
+            summary:
+              'Fresh pasta by hand, risotto, ragù and regional classics from Naples to Milan.',
+          }}
         />
         <CourseCard
-          emoji="🧭"
-          title="React Router In Depth"
-          category="Frontend"
-          level="Intermediate"
-          price={520}
-          hours={12}
-          rating={4.6}
-          seats={10}
-          summary="Nested layouts, dynamic segments, search params and routes that guard themselves."
+          course={{
+            code: 'CUL-203',
+            slug: 'japanese-sushi-and-sashimi',
+            title: 'Japanese Sushi & Sashimi',
+            category: 'Cooking',
+            level: 'Intermediate',
+            weeks: 4,
+            fee: 980,
+            campus: 'Culinary',
+            emoji: '🍣',
+            summary:
+              'Shari rice, fish selection, filleting and nigiri technique from a sushi chef.',
+          }}
         />
         <CourseCard
-          emoji="🧪"
-          title="Testing React Apps"
-          category="Quality"
-          level="Advanced"
-          price={690}
-          hours={16}
-          rating={4.5}
-          seats={6}
-          summary="Vitest and Testing Library: prove your components behave the way users expect."
+          course={{
+            code: 'CUL-210',
+            slug: 'knife-skills-and-kitchen-essentials',
+            title: 'Knife Skills & Kitchen Essentials',
+            category: 'Cooking',
+            level: 'Beginner',
+            weeks: 1,
+            fee: 160,
+            campus: 'Culinary',
+            emoji: '🔪',
+            summary:
+              'Grip, julienne, brunoise and honing — one week that speeds up every dish after it.',
+          }}
         />
       </div>
     </section>
@@ -117,11 +160,9 @@ function CourseGrid() {
 
 function Footer() {
   return (
-    <footer
-      className="container muted"
-      style={{ textAlign: 'center', borderTop: '1px solid var(--line)' }}
-    >
-      <p>© 2026 SkillForge Academy · Built with React + Vite</p>
+    <footer className="footer">
+      <p>© 2026 Cook &amp; Bake Academy · A demo cooking &amp; bakery training centre.</p>
+      <p className="muted">📞 +65 6888 1234 · ✉️ enrol@cookbakeacademy.sg</p>
     </footer>
   )
 }

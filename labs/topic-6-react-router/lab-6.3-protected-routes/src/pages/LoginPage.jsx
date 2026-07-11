@@ -18,8 +18,8 @@ export default function LoginPage() {
   }, [user, from, navigate])
 
   return (
-    <Section title="Sign in to SkillForge">
-      <div style={{ maxWidth: '420px' }}>
+    <Section title="Sign in to Cook & Bake Academy">
+      <div className="narrow">
         <AuthForm onSuccess={() => navigate(from, { replace: true })} />
       </div>
     </Section>

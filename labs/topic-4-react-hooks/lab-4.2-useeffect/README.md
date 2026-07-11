@@ -1,18 +1,19 @@
 # Lab 4.2 — Side effects with `useEffect`
 
-> **Topic 4** · ~50 min · Builds on Lab 4.1 (the in-memory enrollment cart)
+> **Topic 4** · ~50 min · Builds on Lab 4.1 (the in-memory shortlist)
 
 ### 📖 The build so far
-By the end of the last lab, SkillForge's cart lived only in memory and vanished on refresh. **In this lab you add:** side effects with `useEffect` — the cart persists to `localStorage`, the document title reflects the cart count, and an enrollment countdown ticks down. By the end you'll have a SkillForge cart that survives a page reload.
+By the end of the last lab, Cook & Bake Academy's shortlist lived only in memory and vanished on refresh. **In this lab you add:** side effects with `useEffect` — the shortlist persists to `localStorage`, the document title reflects the shortlist count, and a class-intake countdown ticks down. By the end you'll have a shortlist that survives a page reload.
 
 ## What you will build
 
-You will make the cart *persist* and give SkillForge two live, self-updating
-touches. Three concrete effects: (a) the browser tab title tracks the cart count,
-(b) the cart is saved to `localStorage` and restored on reload so a refresh no
-longer empties it, and (c) a "Enrollment closes in HH:MM:SS" countdown that ticks
-every second and — crucially — cleans up its timer. Along the way you will meet the
-single most misused hook in React and learn when *not* to reach for it.
+You will make the shortlist *persist* and give the site two live, self-updating
+touches. Three concrete effects: (a) the browser tab title tracks the shortlist
+count, (b) the shortlist is saved to `localStorage` and restored on reload so a
+refresh no longer empties it, and (c) a "Next sourdough intake starts in HH:MM:SS"
+countdown that ticks every second and — crucially — cleans up its timer. Along the
+way you will meet the single most misused hook in React and learn when *not* to
+reach for it.
 
 ## Concepts you will meet
 
@@ -27,10 +28,10 @@ single most misused hook in React and learn when *not* to reach for it.
 
 ## Before you start
 
-You need your finished Lab 4.1 app (cart in `App`). Then copy this lab's files:
+You need your finished Lab 4.1 app (shortlist in `App`). Then copy this lab's files:
 
 ```bash
-cp -r labs/topic-4-react-hooks/lab-4.2-useeffect/src/. skillforge/src/
+cp -R labs/topic-4-react-hooks/lab-4.2-useeffect/src/. cookbake/src/
 npm run dev
 ```
 
@@ -39,43 +40,42 @@ This overwrites `App.jsx` and `CartSummary.jsx` and adds a new `Countdown.jsx`.
 
 ---
 
-## Step 1 — Sync the tab title to the cart (effect with `[cart]`)
+## Step 1 — Sync the tab title to the shortlist (effect with `[items]`)
 
 In `App.jsx`, add:
 
 ```jsx
 useEffect(() => {
-  document.title = cart.length
-    ? `SkillForge (${cart.length})`
-    : 'SkillForge Academy'
-}, [cart])
+  document.title = items.length
+    ? `Cook & Bake (${items.length})`
+    : 'Cook & Bake Academy'
+}, [items])
 ```
 
 `document.title` is not a React thing — it belongs to the browser. Reaching out to
 set it is a *side effect*, and side effects belong in `useEffect`, not in the body
-of your component. The `[cart]` dependency array means "re-run this only when
-`cart` changes." Enroll in a course and watch the tab title update.
+of your component. The `[items]` dependency array means "re-run this only when
+`items` changes." Shortlist a course and watch the tab title update.
 
-## Step 2 — Persist and restore the cart (lazy init + effect)
+## Step 2 — Persist and restore the shortlist (lazy init + effect)
 
-Give the cart a **lazy initial value** that reads from storage once, and an effect
-that writes on every change:
+Give the shortlist a **lazy initial value** that reads from storage once, and an
+effect that writes on every change:
 
 ```jsx
-const [cart, setCart] = useState(() => {
-  const saved = localStorage.getItem('skillforge-cart')
+const [items, setItems] = useState(() => {
+  const saved = localStorage.getItem('cart')
   return saved ? JSON.parse(saved) : []
 })
 
 useEffect(() => {
-  localStorage.setItem('skillforge-cart', JSON.stringify(cart))
-}, [cart])
+  localStorage.setItem('cart', JSON.stringify(items))
+}, [items])
 ```
 
 The arrow function in `useState(() => …)` is the lazy form you previewed in Lab
 4.1: it runs only on the first render, so you read storage exactly once. The effect
-is the write side. Enroll in a course, **refresh the page** — the cart is still
-there.
+is the write side. Shortlist a course, **refresh the page** — it is still there.
 
 ## Step 3 — A countdown that cleans up (effect with a timer)
 
@@ -89,25 +89,28 @@ useEffect(() => {
 }, [deadline])
 ```
 
-`CartSummary` renders `<Countdown hours={24} />` inside the cart card. Watch it
-tick down once per second.
+`CartSummary` renders `<Countdown hours={72} />` at the bottom of the shortlist
+panel — "⏳ Next sourdough intake starts in …". Watch it tick down once per second.
 
 ---
 
 ## 🎤 Vibe prompt
 
 ```text
-In my React 19 + Vite SkillForge app, add three side effects with useEffect.
-1) In App.jsx, sync document.title to the cart count: "SkillForge (n)" when the
-   cart has items, "SkillForge Academy" when empty. Dependency array [cart].
-2) Persist the cart to localStorage under the key "skillforge-cart". Restore it
-   using LAZY initial state: useState(() => JSON.parse(localStorage...) ?? []).
-   Add an effect with [cart] that writes it back on change.
-3) Create Countdown.jsx: a component that counts down to a deadline 24 hours from
-   mount and shows HH:MM:SS, updating every second with setInterval. It MUST
-   return a cleanup function that clears the interval. Render it inside
-   CartSummary.
-Do NOT use useEffect to compute the cart total — keep deriving that during render.
+In my React 19 + Vite Cook & Bake Academy app, add three side effects with
+useEffect.
+1) In App.jsx, sync document.title to the shortlist count: "Cook & Bake (n)" when
+   the shortlist has items, "Cook & Bake Academy" when empty. Dependency array
+   [items].
+2) Persist the shortlist to localStorage under the key "cart". Restore it using
+   LAZY initial state: useState(() => JSON.parse(localStorage...) ?? []). Add an
+   effect with [items] that writes it back on change.
+3) Create Countdown.jsx: a component that counts down to a deadline 72 hours from
+   mount and shows HH:MM:SS ("Next sourdough intake starts in …"), updating every
+   second with setInterval. It MUST return a cleanup function that clears the
+   interval. Render it inside CartSummary using the .muted class.
+Do NOT use useEffect to compute the shortlist total — keep deriving that during
+render.
 ```
 
 ## 🔍 Read what the AI wrote
@@ -115,15 +118,15 @@ Do NOT use useEffect to compute the cart total — keep deriving that during ren
 - **Is there a cleanup?** The countdown's effect **must** `return () =>
   clearInterval(id)`. AI agents forget this constantly. Without it, every re-run
   stacks another interval and the number starts jumping by 2, 3, 4… per second.
-- **Right dependency array?** For the title and storage effects, `[cart]` is
+- **Right dependency array?** For the title and storage effects, `[items]` is
   correct. An **empty** `[]` there would run once and never update. **No** array
   at all would run after *every* render — wasteful, and for the storage write,
   harmless but pointless.
-- **Lazy init, not eager.** Check the cart's initial state is `useState(() =>
+- **Lazy init, not eager.** Check the shortlist's initial state is `useState(() =>
   …)`, not `useState(JSON.parse(localStorage.getItem(...)))`. The eager version
   re-reads and re-parses storage on every render.
 - **Did it "effect" the total?** If the agent added `useEffect(() =>
-  setTotal(...), [cart])`, reject it. The total is derived data — compute it in
+  setTotal(...), [items])`, reject it. The total is derived data — compute it in
   the render body. This is the number-one thing AI gets wrong with `useEffect`.
 - **JSON round-trips.** Confirm it `JSON.stringify`s on write and `JSON.parse`s on
   read. Storing an array without stringifying saves the literal string
@@ -148,11 +151,11 @@ changed), and **unmount** (it is removed). Older React expressed these as separa
 `componentDidMount`, `componentDidUpdate`, `componentWillUnmount` — and you will still meet that
 vocabulary in articles and in AI-generated code. `useEffect` folds all three into one API, and the
 dependency array is how you choose which moments an effect cares about: `[]` runs on **mount** only;
-`[cart]` runs on mount *and* on every **update** where `cart` changed; and the function you `return`
-runs on **unmount** (and just before each re-run). So the countdown's `[]` effect starts its timer on
-mount and its returned `clearInterval` stops it on unmount — one hook expressing that component's
-whole lifecycle. Reading an effect as *"which lifecycle moments does this dependency array subscribe
-to?"* is the fastest way to tell at a glance whether it will run when you expect.
+`[items]` runs on mount *and* on every **update** where `items` changed; and the function you `return`
+runs on **unmount** (and just before each re-run). So the countdown's `[deadline]` effect starts its
+timer on mount and its returned `clearInterval` stops it on unmount — one hook expressing that
+component's whole lifecycle. Reading an effect as *"which lifecycle moments does this dependency array
+subscribe to?"* is the fastest way to tell at a glance whether it will run when you expect.
 
 The **dependency array** is how you control *when* an effect re-runs, and it has
 exactly three meaningful forms:
@@ -192,8 +195,8 @@ more than any other `useEffect` mistake. It is tempting to write:
 // ❌ Don't do this.
 const [total, setTotal] = useState(0)
 useEffect(() => {
-  setTotal(cart.reduce(...))
-}, [cart])
+  setTotal(items.reduce(...))
+}, [items])
 ```
 
 This is wrong. It stores a value in state that is fully determined by *other*
@@ -204,7 +207,7 @@ computed from the state you already have, **compute it during render**:
 
 ```jsx
 // ✅ Do this.
-const total = cart.reduce(...)
+const total = items.reduce((sum, c) => sum + Number(c.fee), 0)
 ```
 
 No effect, no extra state, never stale. The rule of thumb: reach for `useEffect`
@@ -214,11 +217,11 @@ into other data for the screen, that is a render-time calculation, not an effect
 
 ## ✅ Check your work
 
-- [ ] The browser tab title shows `SkillForge (n)` and updates as you add/remove.
-- [ ] Enroll, refresh the page — the cart survives (it is in `localStorage`).
+- [ ] The browser tab title shows `Cook & Bake (n)` and updates as you add/remove.
+- [ ] Shortlist a course, refresh the page — it survives (it is in `localStorage`).
 - [ ] The countdown ticks down smoothly by exactly one second at a time.
-- [ ] In DevTools → Application → Local Storage you can see the `skillforge-cart` key.
-- [ ] There is no `useState` for the cart total anywhere; it is derived in render.
+- [ ] In DevTools → Application → Local Storage you can see the `cart` key.
+- [ ] There is no `useState` for the shortlist total anywhere; it is derived in render.
 
 ## 🛠 Your turn
 
@@ -236,12 +239,12 @@ into other data for the screen, that is a render-time calculation, not an effect
 | Error | Cause | Fix |
 |---|---|---|
 | Countdown jumps by 2+ seconds after a save/reload | The interval effect has no cleanup, so intervals stack up. | `return () => clearInterval(id)` from the effect. |
-| Cart is empty after every refresh | You read storage but never wrote it, or wrote without `JSON.stringify`. | Add the `[cart]` effect that `setItem`s the stringified array. |
+| Shortlist is empty after every refresh | You read storage but never wrote it, or wrote without `JSON.stringify`. | Add the `[items]` effect that `setItem`s the stringified array. |
 | `localStorage` shows `"[object Object]"` | You stored the array without `JSON.stringify`. | Stringify on write, `JSON.parse` on read. |
-| Tab title never changes | Empty `[]` dependency array on the title effect. | Use `[cart]` so it re-runs when the cart changes. |
+| Tab title never changes | Empty `[]` dependency array on the title effect. | Use `[items]` so it re-runs when the shortlist changes. |
 | Total is one click behind | You synced it into state with an effect. | Delete the state + effect; derive the total during render. |
 | "Maximum update depth exceeded" | An effect calls `setState` with a dependency that the `setState` itself changes. | Remove the derived-state effect; compute during render instead. |
 
 ---
-### ✅ SkillForge after this lab
-The cart persists across reloads via `localStorage`, and the tab title and a countdown stay in sync with state.
+### ✅ Cook & Bake Academy after this lab
+The shortlist persists across reloads via `localStorage`, and the tab title and a countdown stay in sync with state.

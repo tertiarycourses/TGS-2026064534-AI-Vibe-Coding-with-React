@@ -40,3 +40,7 @@ __pycache__/
 
 # Office lock files
 ~$*
+
+# WSQ assessment GENERATORS — they embed the question papers AND the model answer keys
+# inline, so publishing them is equivalent to publishing the assessment itself.
+/.claude/skills/wsq-assessment/

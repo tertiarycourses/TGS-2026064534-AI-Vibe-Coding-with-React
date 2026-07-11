@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { useEnrollments } from '../hooks/useEnrollments'
 
 // Enrolling is an *action*, so it navigates imperatively with useNavigate:
-// a signed-out user is sent to /login; a signed-in user's click writes a row.
+// a signed-out visitor is sent to /login; a signed-in student's click writes a row.
 export default function EnrollButton({ course }) {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -28,12 +28,18 @@ export default function EnrollButton({ course }) {
     if (error) setError(error.message)
   }
 
-  if (already) return <button disabled>✓ Enrolled</button>
+  if (already) {
+    return (
+      <button className="btn" disabled>
+        ✓ Enrolled
+      </button>
+    )
+  }
 
   return (
     <>
-      <button onClick={handleEnroll} disabled={busy}>
-        {busy ? 'Enrolling…' : user ? 'Enroll now' : 'Sign in to enroll'}
+      <button className="btn" onClick={handleEnroll} disabled={busy}>
+        {busy ? 'Enrolling…' : user ? 'Enrol now' : 'Sign in to enrol'}
       </button>
       {error && <p className="error">{error}</p>}
     </>

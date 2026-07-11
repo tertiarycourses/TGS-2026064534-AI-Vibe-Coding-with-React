@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 
-// One form, two modes. Neon Auth (Better Auth) requires a display `name` on
-// sign-up, so that field appears only in that mode.
+// One form, two modes. Every field is a *controlled input*: its value comes from
+// state, and onChange writes the next value back. React is the single source of
+// truth for what the box contains.
 //
-// Every Neon Auth call resolves to { data, error } — it does not throw. Check
-// `error` or a wrong password silently does nothing.
+// Our /api/auth/signup route requires a display `name`, so that field appears
+// only in sign-up mode. signIn / signUp from AuthContext resolve to { data, error }
+// — they do not throw. Check `error` or a wrong password silently does nothing.
 export default function AuthForm({ onSuccess }) {
   const { signIn, signUp } = useAuth()
   const [mode, setMode] = useState('signin')
@@ -35,7 +37,7 @@ export default function AuthForm({ onSuccess }) {
   }
 
   return (
-    <form className="card" onSubmit={handleSubmit}>
+    <form className="panel" onSubmit={handleSubmit}>
       <h2>{isSignUp ? 'Create your account' : 'Sign in'}</h2>
 
       {isSignUp && (
@@ -75,15 +77,15 @@ export default function AuthForm({ onSuccess }) {
 
       {error && <p className="error">{error}</p>}
 
-      <button type="submit" disabled={busy} style={{ marginTop: '1rem' }}>
+      <button type="submit" className="btn" disabled={busy}>
         {busy ? 'Working…' : isSignUp ? 'Sign up' : 'Sign in'}
       </button>
 
-      <p className="muted" style={{ marginTop: '1rem' }}>
+      <p className="muted">
         {isSignUp ? 'Already have an account?' : 'New here?'}{' '}
         <button
           type="button"
-          className="secondary"
+          className="linkbtn"
           onClick={() => {
             setMode(isSignUp ? 'signin' : 'signup')
             setError(null)

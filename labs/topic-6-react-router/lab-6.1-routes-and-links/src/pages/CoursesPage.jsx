@@ -1,13 +1,12 @@
 import { useState } from 'react'
-import Section from '../components/Section'
 import SearchBar from '../components/SearchBar'
 import CategoryFilter from '../components/CategoryFilter'
 import CourseGrid from '../components/CourseGrid'
 import { useCourses } from '../hooks/useCourses'
 
-// The search + filter UI you built in Topic 4/5, now living on its own page.
+// The search + filter UI from Topic 4, now living on its own /courses page.
 // For now the filter state is plain component state — Lab 6.2 moves it into the
-// URL so a filtered view becomes shareable.
+// URL (?category=&q=) so a filtered view becomes shareable and bookmarkable.
 export default function CoursesPage() {
   const { courses, loading, error } = useCourses()
   const [category, setCategory] = useState('All')
@@ -19,16 +18,23 @@ export default function CoursesPage() {
     const matchesQ =
       !needle ||
       c.title.toLowerCase().includes(needle) ||
-      c.summary.toLowerCase().includes(needle)
+      c.summary.toLowerCase().includes(needle) ||
+      c.code.toLowerCase().includes(needle)
     return matchesCat && matchesQ
   })
 
   return (
-    <Section id="courses" title="All courses">
-      <div
-        className="row"
-        style={{ gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}
-      >
+    <section className="section" id="courses">
+      <div className="section__head">
+        <p className="eyebrow">Our programmes</p>
+        <h2>All courses</h2>
+        <p className="muted">
+          {visible.length} course{visible.length === 1 ? '' : 's'} — bakery and
+          cooking, beginner to advanced.
+        </p>
+      </div>
+
+      <div className="toolbar">
         <SearchBar value={query} onChange={setQuery} />
         <CategoryFilter value={category} onChange={setCategory} />
       </div>
@@ -42,6 +48,6 @@ export default function CoursesPage() {
       )}
       {error && <p className="error">{error}</p>}
       {!loading && !error && <CourseGrid courses={visible} />}
-    </Section>
+    </section>
   )
 }

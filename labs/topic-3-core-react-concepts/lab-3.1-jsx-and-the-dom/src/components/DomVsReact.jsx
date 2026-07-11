@@ -1,52 +1,64 @@
 import { useState } from 'react'
 
-// Two counters, one feature, two philosophies.
-// LEFT  — the vanilla-JS way: you find a DOM node and overwrite it by hand.
-// RIGHT — the React way: you change a value and let React patch the DOM for you.
+// Two counters, one feature, two philosophies. The kitchen is counting loaves.
+//
+// LEFT  — the real DOM, by hand: you find a node in the live page and overwrite it.
+//         There is no `count` variable anywhere. The DOM *is* the storage.
+// RIGHT — React: you change a value and describe the UI for that value. React builds a
+//         new Virtual DOM tree, diffs it against the last one, and patches the one text
+//         node that actually changed.
+//
 // useState is a preview here; Topic 4 goes deep on it.
 export default function DomVsReact() {
   return (
-    <section className="container">
-      <h2>The Virtual DOM, seen side by side</h2>
-      <p className="muted">
-        Both buttons increment a number. Watch <em>how</em> each one gets there —
-        that difference is the whole reason React exists.
-      </p>
+    <>
+      <div className="section__head">
+        <p className="eyebrow">Under the hood</p>
+        <h2>The real DOM vs the Virtual DOM</h2>
+        <p className="muted">
+          Both buttons count loaves out of the oven. Watch <em>how</em> each one gets
+          there — that difference is the whole reason React exists.
+        </p>
+      </div>
 
-      <div
-        className="grid"
-        style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}
-      >
+      <div className="grid">
         <ImperativePanel />
         <ReactPanel />
       </div>
-    </section>
+    </>
   )
 }
 
 function ImperativePanel() {
-  // No state. On every click we reach into the live page, read the current text,
-  // and write the new text back. The DOM itself is holding the number for us.
-  function bump() {
-    const node = document.getElementById('imperative-count')
+  // No state. On every click we reach into the live page, read the current text back
+  // OUT of the DOM, add one, and write it back IN. The number is not stored in JS at
+  // all — it lives as a string inside a DOM node, and this handler has to know that
+  // node's exact id to find it.
+  function bake() {
+    const node = document.getElementById('loaf-count')
     node.textContent = String(Number(node.textContent) + 1)
   }
 
+  // The same job with innerHTML would be one keystroke shorter — and a security hole.
+  // innerHTML parses whatever string you hand it AS HTML, so any user-supplied text in
+  // there can smuggle in a live tag. textContent always writes plain text.
+  //   node.innerHTML = '<b>' + next + '</b>'   // ❌ never with untrusted input
+
   return (
-    <div className="card">
-      <span className="badge">Imperative · vanilla DOM</span>
-      <h3>You mutate the DOM</h3>
-      <p style={{ fontSize: '2rem', margin: '0.5rem 0' }}>
-        Count: <span id="imperative-count">0</span>
+    <article className="panel">
+      <span className="badge">Imperative · real DOM</span>
+      <h3>🍞 You patch the DOM</h3>
+      <p style={{ fontSize: '2.2rem', fontWeight: 800, margin: 0 }}>
+        Loaves baked: <span id="loaf-count">0</span>
       </p>
-      <button type="button" onClick={bump}>
+      <button type="button" className="btn" onClick={bake}>
         +1 by hand
       </button>
-      <p className="muted" style={{ marginBottom: 0 }}>
-        The handler says <strong>how</strong> to update: find node #imperative-count,
-        rewrite its text. The truth lives in a DOM string.
+      <p className="muted" style={{ margin: 0 }}>
+        The handler says <strong>how</strong>: find node <code>#loaf-count</code>, read
+        its text, rewrite its text. Rename that id and the feature silently breaks.
       </p>
-    </div>
+    </article>
   )
 }
 
@@ -54,19 +66,20 @@ function ReactPanel() {
   const [count, setCount] = useState(0)
 
   return (
-    <div className="card">
-      <span className="badge">Declarative · React state</span>
-      <h3>React mutates the DOM</h3>
-      <p style={{ fontSize: '2rem', margin: '0.5rem 0' }}>
-        Count: <span>{count}</span>
+    <article className="panel">
+      <span className="badge">Declarative · Virtual DOM</span>
+      <h3>🥐 React patches the DOM</h3>
+      <p style={{ fontSize: '2.2rem', fontWeight: 800, margin: 0 }}>
+        Loaves baked: <span>{count}</span>
       </p>
-      <button type="button" onClick={() => setCount(count + 1)}>
+      <button type="button" className="btn" onClick={() => setCount(count + 1)}>
         +1 with state
       </button>
-      <p className="muted" style={{ marginBottom: 0 }}>
-        You only say <strong>what</strong> the UI should be for a given count. React
-        re-renders, diffs, and patches the one number that changed.
+      <p className="muted" style={{ margin: 0 }}>
+        You only say <strong>what</strong> the UI is for a given count. No id, no{' '}
+        <code>getElementById</code>, no <code>textContent</code>. React re-renders,
+        diffs the two object trees, and touches exactly one text node.
       </p>
-    </div>
+    </article>
   )
 }

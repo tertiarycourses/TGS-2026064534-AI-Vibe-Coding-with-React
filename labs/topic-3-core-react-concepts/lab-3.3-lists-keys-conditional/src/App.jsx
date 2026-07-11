@@ -7,14 +7,21 @@ import Footer from './components/Footer'
 
 // App owns the data now and passes it down as a prop (one-way data flow, parent → child).
 // CourseGrid no longer hardcodes anything — hand it any array of courses and it renders it.
+// This is why designing CourseCard around a single `course` object (Lab 3.2) paid off: the
+// map body is a clean one-liner.
 export default function App() {
+  const scrollToCatalogue = () => {
+    document.getElementById('catalogue')?.scrollIntoView({ behavior: 'smooth' })
+  }
+
   return (
     <>
       <Navbar />
-      <Hero />
+      <Hero onBrowse={scrollToCatalogue} />
       <Section
-        title="Course catalogue"
-        subtitle="Six courses to take you from your first component to full-stack."
+        id="catalogue"
+        eyebrow="Our programmes"
+        title="All 20 courses"
       >
         <CourseGrid courses={courses} />
       </Section>
