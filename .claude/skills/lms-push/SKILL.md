@@ -48,6 +48,17 @@ Link set, the script stops and says so rather than guessing.
 | Learner Slides URL | `slidesUrl` | the `.pdf` **with "slide" in its name** in **Learner Guide** |
 | Learner Guide URL | `learnerGuideUrl` | the `.pdf` **without "slide" in its name** in **Learner Guide** |
 | Lesson Plan URL | `lessonPlanUrl` | the `.pdf` in **Lesson Plan** |
+| Written Assessment URL | `writtenAssessmentLink` | the **WA / SAQ question paper `.docx`** in **Assessment** |
+| Practical Performance URL | `practicalPerformanceAssessmentLink` | the **PP / Case Study question paper `.docx`** in **Assessment** |
+
+**The ANSWER KEYS are never linked.** "Answer to …" / marking-guide documents are trainer-only;
+`is_answer_key()` filters them out, so only the two question papers reach the LMS.
+
+**Why the assessment links matter.** They were originally left out, and the result is a silent
+failure: after an assessment revision the LMS keeps serving the PREVIOUS version's paper. The old
+link still resolves — `gdrive-push` **archives** the superseded file rather than deleting it — so
+nothing looks broken while learners sit the wrong paper. Always fetch each link afterwards and read
+the served filename/version; do not trust a 200.
 
 Where several files match, the newest by modified time wins and the script prints which
 ones it passed over — read that line, it is how you catch a stale deck being linked.

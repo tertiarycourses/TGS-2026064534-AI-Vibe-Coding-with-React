@@ -43,7 +43,15 @@ FOLDERS = {
     "trainer_slides": ("Master Trainer Slides", "trainer slide"),
     "learner_guide": ("Learner Guide", "learner guide"),
     "lesson_plan": ("Lesson Plan", "lesson plan"),
+    "assessment": ("Assessment", "assess"),
 }
+
+
+def is_answer_key(n):
+    """An answer key / marking guide. TRAINER-ONLY — it must NEVER be linked on the LMS, where
+    learners can reach it. Only the question papers are published."""
+    low = n.lower()
+    return low.startswith("answer") or "answer to" in low or "marking guide" in low
 
 
 # ---------------------------------------------------------------- Google Drive
@@ -143,6 +151,19 @@ def collect_links(root):
     take("slidesUrl", "learner_guide", lambda n: pdf(n) and not is_learner_guide(n), "learner slides .pdf")
     take("learnerGuideUrl", "learner_guide", lambda n: pdf(n) and is_learner_guide(n), "learner guide .pdf")
     take("lessonPlanUrl", "lesson_plan", pdf, "lesson plan .pdf")
+
+    # The two assessment QUESTION PAPERS (.docx). Without these, an assessment revision leaves the
+    # LMS still serving the previous version's paper — the links keep resolving (gdrive-push ARCHIVES
+    # the old file rather than deleting it), so nothing looks broken while learners sit the wrong paper.
+    # The answer keys live in the same Drive folder and are excluded here: trainer-only, never on the LMS.
+    docx = lambda n: n.lower().endswith(".docx") and not is_answer_key(n)
+    take("writtenAssessmentLink", "assessment",
+         lambda n: docx(n) and ("wa" in n.lower().split() or "saq" in n.lower() or n.lower().startswith("wa")),
+         "written assessment (WA/SAQ) question paper .docx")
+    take("practicalPerformanceAssessmentLink", "assessment",
+         lambda n: docx(n) and (n.lower().startswith("pp") or "practical" in n.lower()
+                                or "case study" in n.lower()),
+         "practical (PP / Case Study) question paper .docx")
 
     return out, missing
 
@@ -285,6 +306,8 @@ FIELD_LABELS = {
     "slidesUrl": "Learner Slides URL",
     "learnerGuideUrl": "Learner Guide URL",
     "lessonPlanUrl": "Lesson Plan URL",
+    "writtenAssessmentLink": "Written Assessment (WA/SAQ) URL",
+    "practicalPerformanceAssessmentLink": "Practical Performance / Case Study URL",
 }
 
 
@@ -391,9 +414,16 @@ def main():
     after = (get_json(f"{API}/api/courses/edit-data?courseId={course_id}") or {}).get("data", {})
     ok = True
     print("\nVerification (read back from LMS-TMS, then fetch each link):")
+    def _file_id(u):
+        """The Drive file id. Compare on THIS, not the raw string: the LMS normalises some
+        fields (it strips the ?usp=sharing query off the assessment links), so an exact
+        string compare reports a bogus mismatch for a URL that is in fact correct."""
+        m = re.search(r"/d/([A-Za-z0-9_-]{10,})", u or "")
+        return m.group(1) if m else (u or "")
+
     for field, (name, url) in urls.items():
         got = after.get(field)
-        stored = got == url
+        stored = _file_id(got) == _file_id(url)
         live, detail = check_link(got) if got else (False, "no URL stored")
         good = stored and live
         ok &= good
@@ -407,7 +437,7 @@ def main():
             print(f"  ✗ {must} was blanked by the update — investigate immediately.")
     if not ok:
         sys.exit(1)
-    print("\nAll four courseware URLs are live on the LMS-TMS course page.")
+    print("\nAll courseware URLs (incl. both assessment question papers) are live on the LMS-TMS course page.")
 
 
 if __name__ == "__main__":
