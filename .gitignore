@@ -23,6 +23,7 @@ secrets.json
 # WSQ assessment materials (confidential — never pushed)
 /assessment/
 /assessment\ /
+/wa-*.png
 
 # Python bytecode from the courseware build pipeline
 __pycache__/
@@ -36,7 +37,9 @@ __pycache__/
 .idea/
 
 # Third-party reference curriculum (source material, not a course deliverable)
-/reference/
+**/reference/
+!.claude/skills/**/reference/
+!.claude/skills/**/reference/**
 
 # Office lock files
 ~$*
@@ -45,5 +48,5 @@ __pycache__/
 # inline, so publishing them is equivalent to publishing the assessment itself.
 /.claude/skills/wsq-assessment/
 
-# Generated bundle of labs/ — the sources are already tracked
-labs.zip
+# Distribution archives (rebuildable — never pushed to GitHub)
+*.zip

@@ -9,6 +9,8 @@ coding agent, then reading, understanding and correcting what it writes.
 
 The finished app is live at **[cookbake-academy.vercel.app](https://cookbake-academy.vercel.app)**.
 
+**Register for this course:** [WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/wsq-build-full-stack-react-web-app-with-vibe-coding.html)
+
 > **Start here → [LEARNER_GUIDE.md](LEARNER_GUIDE.md)**
 
 ![Cook & Bake Academy — the course catalogue learners build](cookbake-home.png)
@@ -231,6 +233,7 @@ reached the browser.
 
 ## References
 
+- [Course registration — WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/wsq-build-full-stack-react-web-app-with-vibe-coding.html)
 - [30 Days of React](https://github.com/Asabeneh/30-Days-Of-React)
 - [Tertiary Courses — WSQ React](https://github.com/tertiarycourses/WSQ-React)
 - [Tertiary Courses — Advanced React Training](https://github.com/tertiarycourses/AdvancedReactTraining)
