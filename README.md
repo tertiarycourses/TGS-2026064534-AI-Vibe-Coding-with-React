@@ -9,7 +9,7 @@ coding agent, then reading, understanding and correcting what it writes.
 
 The finished app is live at **[cookbake-academy.vercel.app](https://cookbake-academy.vercel.app)**.
 
-**Register for this course:** [WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/wsq-build-full-stack-react-web-app-with-vibe-coding.html)
+**Register for this course:** [WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/casl-ai-vibe-coding-with-react.html)
 
 > **Start here → [LEARNER_GUIDE.md](LEARNER_GUIDE.md)**
 
@@ -233,7 +233,7 @@ reached the browser.
 
 ## References
 
-- [Course registration — WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/wsq-build-full-stack-react-web-app-with-vibe-coding.html)
+- [Course registration — WSQ Build Full Stack React Web App with Vibe Coding](https://www.tertiarycourses.com.sg/casl-ai-vibe-coding-with-react.html)
 - [30 Days of React](https://github.com/Asabeneh/30-Days-Of-React)
 - [Tertiary Courses — WSQ React](https://github.com/tertiarycourses/WSQ-React)
 - [Tertiary Courses — Advanced React Training](https://github.com/tertiarycourses/AdvancedReactTraining)
