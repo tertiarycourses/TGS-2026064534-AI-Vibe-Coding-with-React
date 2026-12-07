@@ -1,6 +1,6 @@
 # Build Full Stack React Web App with Vibe Coding
 
-**WSQ Course Code: TGS-2020505042** · Tertiary Infotech Academy Pte Ltd
+**WSQ Course Code: TGS-2026064534** · Tertiary Infotech Academy Pte Ltd
 
 Build and deploy **Cook & Bake Academy** — a full-stack React website for a
 cooking & bakery school, with a 20-course catalogue, a Neon Postgres database,
@@ -129,7 +129,7 @@ by the server.
 ├── skillforge/           # legacy reference only (the previous SkillForge Academy build) — fallback
 ├── neon/schema.sql       # users + courses (20) + enrollments + reviews, seed data
 ├── courseware/           # WSQ deliverables (PPT / LP / LG) + their build pipeline
-│   ├── Full Stack React with Vibe Coding-v4.0.pptx
+│   ├── Full Stack React with Vibe Coding-v4.1.pptx
 │   ├── LP-Full Stack React with Vibe Coding.docx
 │   ├── LG-Full Stack React with Vibe Coding.docx
 │   └── build/            # course_data.py + data_domainN.py drive all three artifacts
@@ -167,7 +167,7 @@ redeploy it live.
 
 | Artifact | File |
 |---|---|
-| Slide deck (219 slides) | `courseware/Full Stack React with Vibe Coding-v4.0.pptx` |
+| Slide deck (219 slides) | `courseware/Full Stack React with Vibe Coding-v4.1.pptx` |
 | Lesson Plan | `courseware/LP-Full Stack React with Vibe Coding.docx` |
 | Learner Guide | `courseware/LG-Full Stack React with Vibe Coding.docx` |
 

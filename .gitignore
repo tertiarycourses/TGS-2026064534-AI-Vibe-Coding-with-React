@@ -57,3 +57,11 @@ __pycache__/
 **/FG-*
 **/Assessment_Plan_*
 **/AP-*
+
+# Agent tooling is not courseware: never published (github-push-course)
+/.claude/
+# superseded versions: only the current version is published
+archive/
+# Finder/iCloud conflict copies
+* [2-9].*
+* [2-9]

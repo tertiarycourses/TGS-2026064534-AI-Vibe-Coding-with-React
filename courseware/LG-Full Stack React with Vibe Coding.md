@@ -1,6 +1,6 @@
 # Build Full Stack React Web App with Vibe Coding — Learner Guide
 
-**WSQ Course Code:** TGS-2020505042  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v4.0 · 11 July 2026**
+**WSQ Course Code:** TGS-2026064534  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v4.1 · 7 December 2026**
 
 ## Contents
 
@@ -89,7 +89,7 @@
 
 ## Introduction
 
-This Learner Guide accompanies the WSQ course Build Full Stack React Web App with Vibe Coding (TGS-2020505042), conducted by Tertiary Infotech Academy Pte Ltd. It provides step-by-step instructions for all 25 hands-on labs, organised by the six course topics, together with an explanation of the key concept behind every lab.
+This Learner Guide accompanies the WSQ course Build Full Stack React Web App with Vibe Coding (TGS-2026064534), conducted by Tertiary Infotech Academy Pte Ltd. It provides step-by-step instructions for all 25 hands-on labs, organised by the six course topics, together with an explanation of the key concept behind every lab.
 
 Across the course you build one application: Cook & Bake Academy, a full-stack React course catalogue with a Neon Postgres database, user accounts, a private dashboard and a live public URL. Each topic adds a layer to the same app, so nothing you build is thrown away.
 
